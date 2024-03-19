@@ -1,0 +1,4236 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>reggol: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/efureev/reggol/blocks.go (100.0%)</option>
+				
+				<option value="file1">github.com/efureev/reggol/caller.go (91.2%)</option>
+				
+				<option value="file2">github.com/efureev/reggol/colors.go (100.0%)</option>
+				
+				<option value="file3">github.com/efureev/reggol/colors_ext.go (97.0%)</option>
+				
+				<option value="file4">github.com/efureev/reggol/context.go (100.0%)</option>
+				
+				<option value="file5">github.com/efureev/reggol/encoder.go (98.3%)</option>
+				
+				<option value="file6">github.com/efureev/reggol/encoder_console.go (94.4%)</option>
+				
+				<option value="file7">github.com/efureev/reggol/encoder_json.go (94.5%)</option>
+				
+				<option value="file8">github.com/efureev/reggol/encoder_text.go (100.0%)</option>
+				
+				<option value="file9">github.com/efureev/reggol/event.go (86.2%)</option>
+				
+				<option value="file10">github.com/efureev/reggol/field.go (100.0%)</option>
+				
+				<option value="file11">github.com/efureev/reggol/field_sort.go (100.0%)</option>
+				
+				<option value="file12">github.com/efureev/reggol/global.go (100.0%)</option>
+				
+				<option value="file13">github.com/efureev/reggol/level.go (100.0%)</option>
+				
+				<option value="file14">github.com/efureev/reggol/log/log.go (88.9%)</option>
+				
+				<option value="file15">github.com/efureev/reggol/logger.go (91.9%)</option>
+				
+				<option value="file16">github.com/efureev/reggol/slogr/forward.go (86.1%)</option>
+				
+				<option value="file17">github.com/efureev/reggol/slogr/slogr.go (97.6%)</option>
+				
+				<option value="file18">github.com/efureev/reggol/value.go (80.2%)</option>
+				
+				<option value="file19">github.com/efureev/reggol/writer.go (80.6%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">no coverage</span>
+				<span class="cov1">low coverage</span>
+				<span class="cov2">*</span>
+				<span class="cov3">*</span>
+				<span class="cov4">*</span>
+				<span class="cov5">*</span>
+				<span class="cov6">*</span>
+				<span class="cov7">*</span>
+				<span class="cov8">*</span>
+				<span class="cov9">*</span>
+				<span class="cov10">high coverage</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package reggol
+
+// BlockFn decorates a block's text.
+type BlockFn = func(string) string
+
+// Block is a short marker rendered ahead of the message.
+type Block struct {
+        Text string
+        Fn   BlockFn
+}
+
+// NewBlock creates a block with an optional decorator.
+func NewBlock(text string, fn BlockFn) Block <span class="cov4" title="9">{
+        return Block{Text: text, Fn: fn}
+}</span>
+
+// Value returns the block's rendered text.
+func (b Block) Value() string <span class="cov4" title="8">{
+        if b.Fn != nil </span><span class="cov2" title="2">{
+                return b.Fn(b.Text)
+        }</span>
+
+        <span class="cov3" title="6">return b.Text</span>
+}
+
+// appendTo appends the block's rendered text, avoiding the intermediate string
+// when no decorator is set.
+func (b Block) appendTo(dst []byte) []byte <span class="cov10" title="433">{
+        if b.Fn != nil </span><span class="cov3" title="7">{
+                return append(dst, b.Fn(b.Text)...)
+        }</span>
+
+        <span class="cov9" title="426">return append(dst, b.Text...)</span>
+}
+
+// Blocks is an ordered set of blocks.
+type Blocks []Block
+
+// Add appends a plain-text block.
+func (bb *Blocks) Add(text string) *Blocks <span class="cov1" title="1">{
+        *bb = append(*bb, Block{Text: text})
+
+        return bb
+}</span>
+
+// AddBlock appends a block.
+func (bb *Blocks) AddBlock(block Block) *Blocks <span class="cov1" title="1">{
+        *bb = append(*bb, block)
+
+        return bb
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package reggol
+
+import (
+        "runtime"
+        "strconv"
+)
+
+// Frame counts for runtime.Callers.
+//
+// runtime.Callers counts frame 0 as itself and frame 1 as its caller, and it
+// counts inlined frames as logical frames — so these numbers hold regardless of
+// what the compiler decides to inline.
+//
+// callerSkipEvent only holds because every public entry point calls
+// Logger.event directly, exactly one hop. TestCallerReportsCallSite enforces
+// that invariant across every entry point; changing the call chains without
+// running it will silently report reggol's own internals as the call site.
+// capturePC occupies a frame of its own, and it is counted here: frame 1 is
+// capturePC itself, not its caller.
+const (
+        // callerSkipEvent: Callers → capturePC → Logger.event → entry point → user.
+        callerSkipEvent = 4
+        // callerSkipDirect: Callers → capturePC → Event.Caller → user.
+        callerSkipDirect = 3
+)
+
+// capturePC records the program counter of the call site, or 0.
+//
+// The program counter is stored rather than the resolved position: capturing is
+// the expensive half, and a caller that is filtered out later should not pay for
+// formatting it.
+func capturePC(skip int) uintptr <span class="cov7" title="843">{
+        var pcs [1]uintptr
+
+        if runtime.Callers(skip, pcs[:]) == 0 </span><span class="cov0" title="0">{
+                return 0
+        }</span>
+
+        <span class="cov7" title="843">return pcs[0]</span>
+}
+
+// resolvePC turns a program counter into a source position.
+//
+// runtime.FuncForPC is used rather than runtime.CallersFrames, which the runtime
+// documentation points you towards: FuncForPC costs no allocation where
+// CallersFrames costs two, and keeping this path allocation-free is the whole
+// point of the library.
+//
+// The subtraction is what makes the shortcut correct. runtime.Callers records
+// return addresses — the instruction *after* the call — and resolving one
+// directly can land in a completely different function: an event started
+// through Logger.Err resolved to Event.Msg before this was fixed.
+// CallersFrames performs the same adjustment internally.
+//
+// The equivalence is guarded rather than assumed: TestCallerMatchesRuntimeFrames
+// compares this against CallersFrames for every entry point.
+func resolvePC(pc uintptr) (file string, line int, ok bool) <span class="cov9" title="16457">{
+        if pc == 0 </span><span class="cov9" title="14747">{
+                return "", 0, false
+        }</span>
+
+        <span class="cov7" title="1710">fn := runtime.FuncForPC(pc - 1)
+        if fn == nil </span><span class="cov0" title="0">{
+                return "", 0, false
+        }</span>
+
+        <span class="cov7" title="1710">file, line = fn.FileLine(pc - 1)
+
+        return file, line, file != ""</span>
+}
+
+// funcForPC returns the fully qualified function name for a program counter.
+func funcForPC(pc uintptr) string <span class="cov1" title="2">{
+        if pc == 0 </span><span class="cov1" title="1">{
+                return ""
+        }</span>
+
+        <span class="cov1" title="1">fn := runtime.FuncForPC(pc - 1)
+        if fn == nil </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+
+        <span class="cov1" title="1">return fn.Name()</span>
+}
+
+// shortCallerPath keeps the last two segments of a source path.
+//
+// `api/handler.go:42` tells you which package a file belongs to, which the bare
+// base name does not — handler.go exists in a dozen places in any real project —
+// while staying short and not leaking the build machine's directory layout into
+// production logs.
+//
+// The result is a slice of the input, so this allocates nothing.
+func shortCallerPath(file string) string <span class="cov7" title="876">{
+        i := lastSeparator(file)
+        if i &lt; 0 </span><span class="cov1" title="2">{
+                return file
+        }</span>
+
+        <span class="cov7" title="874">j := lastSeparator(file[:i])
+        if j &lt; 0 </span><span class="cov1" title="2">{
+                return file
+        }</span>
+
+        <span class="cov7" title="872">return file[j+1:]</span>
+}
+
+// lastSeparator reports the last path separator, accepting both conventions:
+// the compiler records forward slashes, but a path may arrive from elsewhere.
+func lastSeparator(s string) int <span class="cov7" title="1750">{
+        for i := len(s) - 1; i &gt;= 0; i-- </span><span class="cov10" title="18434">{
+                if s[i] == '/' || s[i] == '\\' </span><span class="cov7" title="1746">{
+                        return i
+                }</span>
+        }
+
+        <span class="cov2" title="4">return -1</span>
+}
+
+// appendCallerPosition appends `pkg/file.go:line` for a program counter.
+//
+// Nothing is appended when the counter cannot be resolved, so a caller-enabled
+// logger degrades to its normal output rather than printing a placeholder.
+func appendCallerPosition(dst []byte, pc uintptr) []byte <span class="cov7" title="850">{
+        file, line, ok := resolvePC(pc)
+        if !ok </span><span class="cov1" title="1">{
+                return dst
+        }</span>
+
+        <span class="cov7" title="849">dst = append(dst, shortCallerPath(file)...)
+        dst = append(dst, ':')
+
+        return strconv.AppendInt(dst, int64(line), base10)</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package reggol
+
+import (
+        "strconv"
+)
+
+// TextStyle is a bitmask describing an ANSI text style: at most one foreground
+// color, at most one background color, and any combination of attributes.
+//
+// The mapping to escape sequences is ECMA-48 SGR, unchanged since 1976, which
+// is why reggol carries these hundred lines rather than a dependency.
+type TextStyle uint32
+
+// ANSI text styles.
+//
+// The numeric values are part of the API: code that stored one is entitled to
+// keep working, and TestTextStyleValues pins every one of them.
+const (
+        ColorFgBlack   TextStyle = 1 &lt;&lt; iota // black text
+        ColorFgRed                           // red text
+        ColorFgGreen                         // green text
+        ColorFgYellow                        // yellow text
+        ColorFgBlue                          // blue text
+        ColorFgMagenta                       // magenta text
+        ColorFgCyan                          // cyan text
+        ColorFgWhite                         // white text
+        ColorFgDefault                       // the terminal's default text color
+
+        ColorFgBright // brighten the text color; on its own it selects nothing
+
+        ColorBgBlack   // black background
+        ColorBgRed     // red background
+        ColorBgGreen   // green background
+        ColorBgYellow  // yellow background
+        ColorBgBlue    // blue background
+        ColorBgMagenta // magenta background
+        ColorBgCyan    // cyan background
+        ColorBgWhite   // white background
+        ColorBgDefault // the terminal's default background
+
+        ColorBgBright // brighten the background color
+
+        ColorBold      // bold text
+        ColorFaint     // faint text
+        ColorItalic    // italic text
+        ColorUnderline // underlined text
+        ColorBlinking  // blinking text
+        ColorReverse   // swapped foreground and background
+        ColorInvisible // invisible text
+        ColorStrike    // struck-through text
+
+        ColorReset // reset every style; overrides everything else
+)
+
+// Has reports whether every bit of z is set in ts.
+func (ts TextStyle) Has(z TextStyle) bool <span class="cov10" title="3544">{ return ts&amp;z != 0 }</span>
+
+// Add sets the given styles.
+func (ts *TextStyle) Add(styles ...TextStyle) <span class="cov1" title="1">{
+        for _, s := range styles </span><span class="cov1" title="2">{
+                *ts |= s
+        }</span>
+}
+
+// Remove clears the given styles.
+func (ts *TextStyle) Remove(styles ...TextStyle) <span class="cov1" title="1">{
+        for _, s := range styles </span><span class="cov1" title="1">{
+                *ts &amp;^= s
+        }</span>
+}
+
+// SGR parameters. Grouped rather than inlined so that the relationship between
+// a style and the code that undoes it is visible in one place.
+// ansiEscape opens every SGR sequence.
+const ansiEscape = 0x1b
+
+const (
+        sgrReset = 0
+
+        sgrBold      = 1
+        sgrFaint     = 2
+        sgrItalic    = 3
+        sgrUnderline = 4
+        sgrBlinking  = 5
+        sgrReverse   = 7
+        sgrInvisible = 8
+        sgrStrike    = 9
+
+        sgrNormalIntensity = 22 // undoes both bold and faint
+        sgrNoItalic        = 23
+        sgrNoUnderline     = 24
+        sgrNoBlinking      = 25
+        sgrNoReverse       = 27
+        sgrNoInvisible     = 28
+        sgrNoStrike        = 29
+
+        sgrFgBase    = 30
+        sgrFgDefault = 39
+        sgrBgBase    = 40
+        sgrBgDefault = 49
+
+        // sgrBrightOffset turns a base color code into its bright variant.
+        sgrBrightOffset = 60
+)
+
+// attribute pairs an attribute bit with its SGR code and the code that undoes
+// it. The order of this table is the order codes appear in the output.
+//
+//nolint:gochecknoglobals // immutable lookup table
+var attributes = [...]struct {
+        bit      TextStyle
+        set, off int
+}{
+        {ColorBold, sgrBold, sgrNormalIntensity},
+        {ColorFaint, sgrFaint, sgrNormalIntensity},
+        {ColorItalic, sgrItalic, sgrNoItalic},
+        {ColorUnderline, sgrUnderline, sgrNoUnderline},
+        {ColorBlinking, sgrBlinking, sgrNoBlinking},
+        {ColorReverse, sgrReverse, sgrNoReverse},
+        {ColorInvisible, sgrInvisible, sgrNoInvisible},
+        {ColorStrike, sgrStrike, sgrNoStrike},
+}
+
+// colorEntry maps a color bit to its offset from the base SGR code.
+type colorEntry struct {
+        bit    TextStyle
+        offset int
+}
+
+// The color tables list bits in selection order: the first one present wins,
+// which is what makes a mask holding two colors well defined rather than
+// undefined. Default comes first so that it beats an explicit color.
+//
+//nolint:gochecknoglobals // immutable lookup tables
+var (
+        foregrounds = [...]colorEntry{
+                {ColorFgDefault, sgrFgDefault - sgrFgBase},
+                {ColorFgBlack, 0}, {ColorFgRed, 1}, {ColorFgGreen, 2}, {ColorFgYellow, 3},
+                {ColorFgBlue, 4}, {ColorFgMagenta, 5}, {ColorFgCyan, 6}, {ColorFgWhite, 7},
+        }
+
+        backgrounds = [...]colorEntry{
+                {ColorBgDefault, sgrBgDefault - sgrBgBase},
+                {ColorBgBlack, 0}, {ColorBgRed, 1}, {ColorBgGreen, 2}, {ColorBgYellow, 3},
+                {ColorBgBlue, 4}, {ColorBgMagenta, 5}, {ColorBgCyan, 6}, {ColorBgWhite, 7},
+        }
+)
+
+// maxSGRCodes is the widest sequence a TextStyle can produce: eight attributes
+// plus a foreground and a background.
+const maxSGRCodes = len(attributes) + 2
+
+// ColorCodes returns the escape sequences that open and close the style.
+//
+// Both are empty for the zero style, and reset is empty for ColorReset, which
+// needs nothing to undo it.
+//
+// The order of the closing codes is the reverse of the opening ones — background,
+// then foreground, then attributes last-set-first. That is not cosmetic: it is
+// how the sequences nest, and reversing it changes the bytes.
+func (ts TextStyle) ColorCodes() (start, reset string) <span class="cov6" title="185">{
+        if ts == 0 </span><span class="cov4" title="37">{
+                return "", ""
+        }</span>
+
+        <span class="cov6" title="148">if ts.Has(ColorReset) </span><span class="cov1" title="2">{
+                return renderSGR([]int{sgrReset}), ""
+        }</span>
+
+        <span class="cov6" title="146">var (
+                setCodes [maxSGRCodes]int
+                offCodes [maxSGRCodes]int
+                set, off int
+        )
+
+        for _, a := range attributes </span><span class="cov8" title="1168">{
+                if ts.Has(a.bit) </span><span class="cov5" title="81">{
+                        setCodes[set] = a.set
+                        set++
+
+                        offCodes[off] = a.off
+                        off++
+                }</span>
+        }
+
+        // Attributes undo in reverse: the last one set is the first one cleared.
+        <span class="cov6" title="146">reverseInts(offCodes[:off])
+
+        if code, ok := colorCode(ts, foregrounds[:], sgrFgBase, sgrFgDefault, ColorFgBright); ok </span><span class="cov6" title="125">{
+                setCodes[set] = code
+                set++
+
+                if code != sgrFgDefault </span><span class="cov6" title="123">{
+                        off = prependInt(offCodes[:], off, sgrFgDefault)
+                }</span>
+        }
+
+        <span class="cov6" title="146">if code, ok := colorCode(ts, backgrounds[:], sgrBgBase, sgrBgDefault, ColorBgBright); ok </span><span class="cov3" title="13">{
+                setCodes[set] = code
+                set++
+
+                if code != sgrBgDefault </span><span class="cov3" title="11">{
+                        off = prependInt(offCodes[:], off, sgrBgDefault)
+                }</span>
+        }
+
+        <span class="cov6" title="146">return renderSGR(setCodes[:set]), renderSGR(offCodes[:off])</span>
+}
+
+// colorCode resolves the first color bit present in table, applying the
+// bright modifier when its bit is set.
+//
+// The default color is never brightened: there is no bright variant of "the
+// terminal's own color", and 99 would be nonsense.
+func colorCode(ts TextStyle, table []colorEntry, base, defaultCode int, bright TextStyle) (int, bool) <span class="cov7" title="302">{
+        for _, e := range table </span><span class="cov9" title="1969">{
+                if !ts.Has(e.bit) </span><span class="cov9" title="1826">{
+                        continue</span>
+                }
+
+                <span class="cov6" title="143">code := base + e.offset
+                if code != defaultCode &amp;&amp; ts.Has(bright) </span><span class="cov4" title="27">{
+                        code += sgrBrightOffset
+                }</span>
+
+                <span class="cov6" title="143">return code, true</span>
+        }
+
+        <span class="cov6" title="159">return 0, false</span>
+}
+
+// renderSGR assembles `ESC [ a ; b ; c m`.
+func renderSGR(codes []int) string <span class="cov7" title="322">{
+        if len(codes) == 0 </span><span class="cov3" title="9">{
+                return ""
+        }</span>
+
+        <span class="cov7" title="313">buf := make([]byte, 0, 2+len(codes)*3+1)
+        buf = append(buf, ansiEscape, '[')
+
+        for i, c := range codes </span><span class="cov7" title="496">{
+                if i &gt; 0 </span><span class="cov6" title="183">{
+                        buf = append(buf, ';')
+                }</span>
+
+                <span class="cov7" title="496">buf = strconv.AppendInt(buf, int64(c), base10)</span>
+        }
+
+        <span class="cov7" title="313">return string(append(buf, 'm'))</span>
+}
+
+// prependInt inserts v at the front of codes[:n] and returns the new length.
+func prependInt(codes []int, n, v int) int <span class="cov6" title="134">{
+        copy(codes[1:n+1], codes[:n])
+        codes[0] = v
+
+        return n + 1
+}</span>
+
+func reverseInts(s []int) <span class="cov6" title="146">{
+        for i, j := 0, len(s)-1; i &lt; j; i, j = i+1, j-1 </span><span class="cov2" title="5">{
+                s[i], s[j] = s[j], s[i]
+        }</span>
+}
+
+// style holds the escape sequences for one text style, resolved once at encoder
+// construction instead of on every log line.
+type style struct {
+        start string
+        reset string
+}
+
+// newStyle resolves s into its escape sequences.
+func newStyle(s TextStyle) style <span class="cov6" title="144">{
+        start, reset := s.ColorCodes()
+
+        return style{start: start, reset: reset}
+}</span>
+
+// appendTo appends val to dst wrapped in the style.
+func (s style) appendTo(dst []byte, val string) []byte <span class="cov9" title="1662">{
+        if s.start == "" </span><span class="cov8" title="1192">{
+                return append(dst, val...)
+        }</span>
+
+        <span class="cov7" title="470">dst = append(dst, s.start...)
+        dst = append(dst, val...)
+
+        return append(dst, s.reset...)</span>
+}
+
+// open appends the opening sequence, if any.
+func (s style) open(dst []byte) []byte <span class="cov8" title="915">{
+        if s.start == "" </span><span class="cov8" title="679">{
+                return dst
+        }</span>
+
+        <span class="cov7" title="236">return append(dst, s.start...)</span>
+}
+
+// close appends the closing sequence, if any.
+func (s style) close(dst []byte) []byte <span class="cov8" title="915">{
+        if s.start == "" </span><span class="cov8" title="679">{
+                return dst
+        }</span>
+
+        <span class="cov7" title="236">return append(dst, s.reset...)</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package reggol
+
+import (
+        "os"
+        "strconv"
+        "strings"
+)
+
+// ColorDepth is how many colors the destination terminal understands.
+//
+// It matters because emitting a 24-bit sequence to a terminal that only speaks
+// 16 colors does not degrade gracefully — it prints the escape codes as text,
+// in the middle of a log line.
+type ColorDepth uint8
+
+// Color depths.
+const (
+        // DepthAuto reads COLORTERM and TERM to decide.
+        DepthAuto ColorDepth = iota
+        // Depth16 is the basic ANSI set every terminal supports.
+        Depth16
+        // Depth256 is the xterm 256-color palette.
+        Depth256
+        // DepthTrueColor is 24-bit color.
+        DepthTrueColor
+)
+
+// Color is a foreground or background color: one of the named ANSI colors, an
+// index into the 256-color palette, or a 24-bit RGB value.
+//
+// The zero value means "unset", which is what lets a Style leave the foreground
+// or background alone.
+type Color uint32
+
+// SGR selectors for the extended color forms.
+const (
+        sgrExtendedIndex = 5 // ESC[38;5;N — palette
+        sgrExtendedRGB   = 2 // ESC[38;2;R;G;B — direct color
+)
+
+// Bit positions of the RGB components inside a Color's value.
+const (
+        redShift   = 16
+        greenShift = 8
+)
+
+// A Color packs its kind into the high bits and the value into the low 24.
+const (
+        colorKindShift = 28
+        colorValueMask = 1&lt;&lt;colorKindShift - 1
+
+        colorUnset   uint32 = iota
+        colorNamed          // value is the SGR code itself
+        colorIndexed        // value is a palette index
+        colorRGB            // value is 0xRRGGBB
+)
+
+func newColor(kind, value uint32) Color <span class="cov6" title="18">{
+        return Color(kind&lt;&lt;colorKindShift | value&amp;colorValueMask)
+}</span>
+
+func (c Color) kind() uint32  <span class="cov8" title="44">{ return uint32(c) &gt;&gt; colorKindShift }</span>
+func (c Color) value() uint32 <span class="cov6" title="17">{ return uint32(c) &amp; colorValueMask }</span>
+
+// Color256 returns a color from the xterm 256-color palette.
+func Color256(index uint8) Color <span class="cov4" title="5">{ return newColor(colorIndexed, uint32(index)) }</span>
+
+// ColorRGB returns a 24-bit color.
+func ColorRGB(r, g, b uint8) Color <span class="cov4" title="8">{
+        return newColor(colorRGB, uint32(r)&lt;&lt;redShift|uint32(g)&lt;&lt;greenShift|uint32(b))
+}</span>
+
+// namedColor wraps a raw SGR color code.
+func namedColor(sgr int) Color <span class="cov4" title="5">{ return newColor(colorNamed, uint32(sgr)) }</span>
+
+// RGB reports the color's components. ok is false unless the color was built
+// with ColorRGB.
+func (c Color) RGB() (r, g, b uint8, ok bool) <span class="cov5" title="11">{
+        if c.kind() != colorRGB </span><span class="cov1" title="1">{
+                return 0, 0, 0, false
+        }</span>
+
+        <span class="cov5" title="10">v := c.value()
+
+        return uint8(v &gt;&gt; redShift), uint8(v &gt;&gt; greenShift), uint8(v), true</span>
+}
+
+// Index reports the palette index. ok is false unless the color was built with
+// Color256.
+func (c Color) Index() (uint8, bool) <span class="cov3" title="4">{
+        if c.kind() != colorIndexed </span><span class="cov2" title="2">{
+                return 0, false
+        }</span>
+
+        <span class="cov2" title="2">return uint8(c.value()), true</span>
+}
+
+// Style describes how a piece of text is rendered.
+//
+// It exists alongside TextStyle rather than replacing it: a 32-bit mask cannot
+// hold a 24-bit color, and widening TextStyle would break every caller that
+// stored one.
+type Style struct {
+        Fg    Color
+        Bg    Color
+        Attrs TextStyle // only attribute bits are used; color bits are ignored
+}
+
+// StyleOf converts a TextStyle bitmask into a Style, splitting its color bits
+// from its attribute bits.
+func StyleOf(ts TextStyle) Style <span class="cov4" title="5">{
+        s := Style{Attrs: ts}
+
+        if code, ok := colorCode(ts, foregrounds[:], sgrFgBase, sgrFgDefault, ColorFgBright); ok </span><span class="cov3" title="4">{
+                s.Fg = namedColor(code)
+        }</span>
+
+        <span class="cov4" title="5">if code, ok := colorCode(ts, backgrounds[:], sgrBgBase, sgrBgDefault, ColorBgBright); ok </span><span class="cov1" title="1">{
+                s.Bg = namedColor(code)
+        }</span>
+
+        <span class="cov4" title="5">return s</span>
+}
+
+// WithFg returns a copy of the style using the given foreground.
+func (s Style) WithFg(c Color) Style <span class="cov1" title="1">{
+        s.Fg = c
+
+        return s
+}</span>
+
+// WithBg returns a copy of the style using the given background.
+func (s Style) WithBg(c Color) Style <span class="cov1" title="1">{
+        s.Bg = c
+
+        return s
+}</span>
+
+// ColorCodes returns the escape sequences that open and close the style,
+// reduced to what depth can express.
+func (s Style) ColorCodes(depth ColorDepth) (start, reset string) <span class="cov6" title="14">{
+        if depth == DepthAuto </span><span class="cov0" title="0">{
+                depth = Depth16
+        }</span>
+
+        <span class="cov6" title="14">var (
+                setCodes []int
+                offCodes []int
+        )
+
+        for _, a := range attributes </span><span class="cov10" title="112">{
+                if s.Attrs.Has(a.bit) </span><span class="cov3" title="4">{
+                        setCodes = append(setCodes, a.set)
+                        offCodes = append([]int{a.off}, offCodes...)
+                }</span>
+        }
+
+        <span class="cov6" title="14">if codes, ok := s.Fg.sgr(depth, sgrFgBase); ok </span><span class="cov5" title="11">{
+                setCodes = append(setCodes, codes...)
+
+                if len(codes) != 1 || codes[0] != sgrFgDefault </span><span class="cov5" title="11">{
+                        offCodes = append([]int{sgrFgDefault}, offCodes...)
+                }</span>
+        }
+
+        <span class="cov6" title="14">if codes, ok := s.Bg.sgr(depth, sgrBgBase); ok </span><span class="cov2" title="2">{
+                setCodes = append(setCodes, codes...)
+
+                if len(codes) != 1 || codes[0] != sgrBgDefault </span><span class="cov2" title="2">{
+                        offCodes = append([]int{sgrBgDefault}, offCodes...)
+                }</span>
+        }
+
+        <span class="cov6" title="14">return renderSGR(setCodes), renderSGR(offCodes)</span>
+}
+
+// sgr renders the color as SGR parameters for the given layer, downgrading it
+// to fit depth.
+//
+// base is sgrFgBase or sgrBgBase; the extended forms use 38 and 48, which are
+// base+8.
+func (c Color) sgr(depth ColorDepth, base int) ([]int, bool) <span class="cov7" title="29">{
+        const extendedOffset = 8 // 30 -&gt; 38, 40 -&gt; 48
+
+        switch c.kind() </span>{
+        case colorUnset:<span class="cov0" title="0">
+                return nil, false</span>
+
+        case colorNamed:<span class="cov2" title="2">
+                return []int{int(c.value())}, true</span>
+
+        case colorIndexed:<span class="cov3" title="3">
+                index := uint8(c.value())
+
+                if depth == Depth16 </span><span class="cov1" title="1">{
+                        return []int{namedFromIndex(index, base)}, true
+                }</span>
+
+                <span class="cov2" title="2">return []int{base + extendedOffset, sgrExtendedIndex, int(index)}, true</span>
+
+        case colorRGB:<span class="cov4" title="8">
+                r, g, b, _ := c.RGB()
+
+                switch depth </span>{
+                case DepthTrueColor:<span class="cov4" title="5">
+                        return []int{base + extendedOffset, sgrExtendedRGB, int(r), int(g), int(b)}, true</span>
+                case Depth256:<span class="cov1" title="1">
+                        return []int{base + extendedOffset, sgrExtendedIndex, int(indexFromRGB(r, g, b))}, true</span>
+                case DepthAuto, Depth16:<span class="cov2" title="2">
+                        return []int{namedFromIndex(indexFromRGB(r, g, b), base)}, true</span>
+                default:<span class="cov0" title="0">
+                        return []int{namedFromIndex(indexFromRGB(r, g, b), base)}, true</span>
+                }
+
+        default:<span class="cov6" title="16">
+                return nil, false</span>
+        }
+}
+
+// indexFromRGB maps a 24-bit color onto the xterm 256-color palette.
+//
+// Near-grey colors go to the 24-step grey ramp, everything else to the 6x6x6
+// cube; this is the mapping every terminal library uses, and it keeps greys from
+// picking up a color cast.
+func indexFromRGB(r, g, b uint8) uint8 <span class="cov5" title="9">{
+        const (
+                cubeBase    = 16
+                cubeSteps   = 6
+                greyBase    = 232
+                greySteps   = 24
+                greyMax     = 0xee
+                greyMin     = 0x08
+                greySpread  = 10 // a color this close to grey is treated as grey
+                cubeDivisor = 51 // 255 / (cubeSteps - 1)
+        )
+
+        if absDiff(r, g) &lt; greySpread &amp;&amp; absDiff(g, b) &lt; greySpread &amp;&amp; absDiff(r, b) &lt; greySpread </span><span class="cov3" title="3">{
+                const channels = 3
+
+                grey := (int(r) + int(g) + int(b)) / channels
+
+                switch </span>{
+                case grey &lt; greyMin:<span class="cov1" title="1">
+                        return cubeBase</span> // black
+                case grey &gt; greyMax:<span class="cov1" title="1">
+                        return cubeBase + cubeSteps*cubeSteps*cubeSteps - 1</span> // white
+                }
+
+                <span class="cov1" title="1">return uint8(greyBase + (grey-greyMin)*(greySteps-1)/(greyMax-greyMin))</span>
+        }
+
+        <span class="cov4" title="6">quant := func(v uint8) int </span><span class="cov6" title="18">{ return (int(v) + cubeDivisor/2) / cubeDivisor }</span>
+
+        <span class="cov4" title="6">return uint8(cubeBase + cubeSteps*cubeSteps*quant(r) + cubeSteps*quant(g) + quant(b))</span>
+}
+
+// namedFromIndex reduces a palette index to a basic SGR color code.
+func namedFromIndex(index uint8, base int) int <span class="cov5" title="9">{
+        const (
+                brightStart = 8
+                brightLimit = 16
+                cubeBase    = 16
+                greyBase    = 232
+        )
+
+        switch </span>{
+        case index &lt; brightStart:<span class="cov1" title="1">
+                return base + int(index)</span>
+        case index &lt; brightLimit:<span class="cov1" title="1">
+                return base + sgrBrightOffset + int(index-brightStart)</span>
+        case index &gt;= greyBase:<span class="cov2" title="2">
+                // Grey ramp: dark half becomes black, light half white.
+                const greyMidpoint = 243
+                if index &lt; greyMidpoint </span><span class="cov1" title="1">{
+                        return base
+                }</span>
+
+                <span class="cov1" title="1">return base + sgrBrightOffset + 7</span> //nolint:mnd // bright white
+        default:<span class="cov4" title="5">
+                // Cube: recover the components and pick the nearest basic color.
+                i := int(index) - cubeBase
+                r, g, b := i/36, (i/6)%6, i%6 //nolint:mnd // 6x6x6 cube arithmetic
+
+                const half = 3
+
+                code := 0
+                if r &gt;= half </span><span class="cov4" title="5">{
+                        code |= 1
+                }</span>
+
+                <span class="cov4" title="5">if g &gt;= half </span><span class="cov1" title="1">{
+                        code |= 2
+                }</span>
+
+                <span class="cov4" title="5">if b &gt;= half </span><span class="cov1" title="1">{
+                        code |= 4
+                }</span>
+
+                <span class="cov4" title="5">return base + code</span>
+        }
+}
+
+func absDiff(a, b uint8) int <span class="cov6" title="16">{
+        if a &gt; b </span><span class="cov3" title="4">{
+                return int(a - b)
+        }</span>
+
+        <span class="cov5" title="12">return int(b - a)</span>
+}
+
+// detectColorDepth reports what the environment says the terminal supports.
+//
+// COLORTERM is the de-facto signal for 24-bit support; TERM naming a 256-color
+// variant is the older one. Anything else is assumed to be the basic set,
+// because guessing high is what produces escape codes in the output.
+func detectColorDepth() ColorDepth <span class="cov6" title="16">{
+        switch strings.ToLower(os.Getenv("COLORTERM")) </span>{
+        case "truecolor", "24bit":<span class="cov3" title="3">
+                return DepthTrueColor</span>
+        }
+
+        <span class="cov5" title="13">if term := os.Getenv("TERM"); strings.Contains(term, "256color") </span><span class="cov1" title="1">{
+                return Depth256
+        }</span>
+
+        <span class="cov5" title="12">return Depth16</span>
+}
+
+// resolveDepth turns DepthAuto into a concrete depth.
+func resolveDepth(d ColorDepth) ColorDepth <span class="cov5" title="12">{
+        if d == DepthAuto </span><span class="cov5" title="10">{
+                return detectColorDepth()
+        }</span>
+
+        <span class="cov2" title="2">return d</span>
+}
+
+// String implements fmt.Stringer for diagnostics.
+func (d ColorDepth) String() string <span class="cov4" title="8">{
+        switch d </span>{
+        case DepthAuto:<span class="cov1" title="1">
+                return "auto"</span>
+        case Depth16:<span class="cov2" title="2">
+                return "16"</span>
+        case Depth256:<span class="cov2" title="2">
+                return "256"</span>
+        case DepthTrueColor:<span class="cov2" title="2">
+                return "truecolor"</span>
+        default:<span class="cov1" title="1">
+                return "ColorDepth(" + strconv.Itoa(int(d)) + ")"</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package reggol
+
+import (
+        "context"
+        "fmt"
+        "time"
+)
+
+// PrefixEncoder is an Encoder that can pre-encode a child logger's fields.
+//
+// Implementing it is optional. When an encoder does, a child logger's bound
+// fields are rendered once, at With().Logger() time, and every later event pays
+// only a memmove of the resulting bytes. When it does not, the fields are
+// carried structurally and re-encoded per event — correct, just slower.
+type PrefixEncoder interface {
+        Encoder
+        AppendPrefix(dst []byte, fields []Field) []byte
+}
+
+// Context accumulates fields to bind to a child logger.
+type Context struct {
+        l      Logger
+        fields []Field
+}
+
+// With starts building a child logger with bound fields.
+func (l Logger) With() Context <span class="cov9" title="52">{
+        return Context{l: l}
+}</span>
+
+// Fields appends pre-built fields.
+func (c Context) Fields(fields ...Field) Context <span class="cov1" title="1">{
+        c.fields = append(c.fields, fields...)
+
+        return c
+}</span>
+
+// Field appends a pre-built field.
+func (c Context) Field(f Field) Context <span class="cov10" title="55">{
+        c.fields = append(c.fields, f)
+
+        return c
+}</span>
+
+// Str binds a string field.
+func (c Context) Str(key, val string) Context <span class="cov9" title="37">{ return c.Field(String(key, val)) }</span>
+
+// Int binds an int field.
+func (c Context) Int(key string, val int) Context <span class="cov4" title="5">{ return c.Field(Int(key, val)) }</span>
+
+// Int64 binds an int64 field.
+func (c Context) Int64(key string, val int64) Context <span class="cov1" title="1">{ return c.Field(Int64(key, val)) }</span>
+
+// Uint64 binds a uint64 field.
+func (c Context) Uint64(key string, val uint64) Context <span class="cov1" title="1">{ return c.Field(Uint64(key, val)) }</span>
+
+// Float64 binds a float64 field.
+func (c Context) Float64(key string, val float64) Context <span class="cov1" title="1">{ return c.Field(Float64(key, val)) }</span>
+
+// Bool binds a bool field.
+func (c Context) Bool(key string, val bool) Context <span class="cov1" title="1">{ return c.Field(Bool(key, val)) }</span>
+
+// Dur binds a duration field.
+func (c Context) Dur(key string, val time.Duration) Context <span class="cov1" title="1">{ return c.Field(Dur(key, val)) }</span>
+
+// Time binds a time field.
+func (c Context) Time(key string, val time.Time) Context <span class="cov1" title="1">{ return c.Field(Time(key, val)) }</span>
+
+// Bytes binds a byte-slice field.
+func (c Context) Bytes(key string, val []byte) Context <span class="cov1" title="1">{ return c.Field(Bytes(key, val)) }</span>
+
+// Err binds an error under the conventional error key.
+func (c Context) Err(err error) Context <span class="cov1" title="1">{ return c.Field(Err(err)) }</span>
+
+// AnErr binds an error under an explicit key.
+func (c Context) AnErr(key string, err error) Context <span class="cov1" title="1">{ return c.Field(AnErr(key, err)) }</span>
+
+// Stringer binds a fmt.Stringer field.
+func (c Context) Stringer(key string, val fmt.Stringer) Context <span class="cov1" title="1">{
+        return c.Field(Stringer(key, val))
+}</span>
+
+// Any binds a field holding an arbitrary value.
+func (c Context) Any(key string, val any) Context <span class="cov1" title="1">{ return c.Field(Any(key, val)) }</span>
+
+// Interface binds a field holding an arbitrary value.
+func (c Context) Interface(key string, val any) Context <span class="cov1" title="1">{ return c.Field(Any(key, val)) }</span>
+
+// Logger returns the child logger.
+//
+// Bound fields are sorted once here, then pre-encoded when the encoder supports
+// it. Ordering is deliberate and documented: bound fields precede event fields,
+// and sorting applies within each group rather than across them — a global sort
+// would require decoding the prefix on every line, defeating the point.
+func (c Context) Logger() Logger <span class="cov9" title="52">{
+        l := c.l
+
+        if len(c.fields) == 0 </span><span class="cov1" title="1">{
+                return l
+        }</span>
+
+        // Copy the parent's bound fields so that two children of one parent cannot
+        // write into a shared backing array.
+        <span class="cov9" title="51">fields := make([]Field, 0, len(l.ctxFields)+len(c.fields))
+        fields = append(fields, l.ctxFields...)
+        fields = append(fields, c.fields...)
+
+        sortFields(fields)
+
+        l.ctxFields = fields
+        l.ctx = nil
+
+        if pe, ok := l.enc.(PrefixEncoder); ok </span><span class="cov9" title="50">{
+                l.ctx = pe.AppendPrefix(nil, fields)
+        }</span>
+
+        <span class="cov9" title="51">return l</span>
+}
+
+// contextKey is the private key under which a Logger is stored in a
+// context.Context.
+type contextKey struct{}
+
+// WithContext returns a copy of ctx carrying the logger.
+func (l Logger) WithContext(ctx context.Context) context.Context <span class="cov2" title="2">{
+        if ctx == nil </span><span class="cov1" title="1">{
+                ctx = context.Background()
+        }</span>
+
+        <span class="cov2" title="2">return context.WithValue(ctx, contextKey{}, l)</span>
+}
+
+// FromContext returns the logger stored in ctx.
+//
+// The second result reports whether one was present; when it is false the
+// returned logger is a no-op, so callers may ignore it.
+func FromContext(ctx context.Context) (Logger, bool) <span class="cov4" title="4">{
+        if ctx == nil </span><span class="cov1" title="1">{
+                return Nop(), false
+        }</span>
+
+        <span class="cov3" title="3">l, ok := ctx.Value(contextKey{}).(Logger)
+        if !ok </span><span class="cov1" title="1">{
+                return Nop(), false
+        }</span>
+
+        <span class="cov2" title="2">return l, true</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package reggol
+
+import (
+        "time"
+)
+
+// Encoder renders an event into a byte buffer.
+//
+// The contract is append-only: an encoder must append to dst and return the
+// extended slice, never allocate an intermediate string or buffer of its own.
+// It must also terminate the record with exactly one '\n' — the writer passes
+// the bytes through untouched.
+type Encoder interface {
+        AppendEvent(dst []byte, d *EventData) []byte
+}
+
+// Formatting hooks.
+//
+// Each hook appends to a caller-owned buffer instead of returning a string, so
+// customizing the output costs no allocation. This is the deliberate difference
+// from the v0 `Formatter func(interface{}) string`, which boxed its argument and
+// allocated its result on every field.
+type (
+        // LevelFormatter renders a level.
+        LevelFormatter func(dst []byte, l Level) []byte
+        // TimeFormatter renders a timestamp.
+        TimeFormatter func(dst []byte, t time.Time) []byte
+        // FieldFormatter renders a key/value pair.
+        FieldFormatter func(dst []byte, key string, v Value) []byte
+        // KeyFormatter renders a field key.
+        KeyFormatter func(dst []byte, key string) []byte
+        // ValueFormatter renders a field value.
+        ValueFormatter func(dst []byte, v Value) []byte
+        // MessageFormatter renders the message.
+        //
+        // The message arrives as bytes owned by the pooled event: this is what lets
+        // Msgf format straight into that buffer instead of allocating a string.
+        MessageFormatter func(dst []byte, msg []byte) []byte
+        // BlocksFormatter renders the blocks.
+        BlocksFormatter func(dst []byte, b Blocks) []byte
+        // CallerFormatter renders the call site.
+        //
+        // file is the full source path; the built-in encoders shorten it to the
+        // last two segments before printing.
+        CallerFormatter func(dst []byte, file string, line int) []byte
+)
+
+// baseEncoder carries the options and hooks shared by the built-in encoders.
+//
+// Encoders embed it by value but expose only pointer receivers: a per-line copy
+// of a struct holding this many function pointers is exactly the cost the
+// rewrite set out to remove.
+type baseEncoder struct {
+        timeFormat string
+
+        timeKey    string
+        levelKey   string
+        messageKey string
+        blocksKey  string
+
+        showTimestamp bool
+        showLevel     bool
+        sortFields    bool
+
+        FormatLevel   LevelFormatter
+        FormatTime    TimeFormatter
+        FormatField   FieldFormatter
+        FormatKey     KeyFormatter
+        FormatValue   ValueFormatter
+        FormatMessage MessageFormatter
+        FormatBlocks  BlocksFormatter
+        FormatCaller  CallerFormatter
+
+        BeforeEncode func(d *EventData)
+        AfterEncode  func(d *EventData)
+}
+
+func newBaseEncoder(timeFormat string) baseEncoder <span class="cov6" title="434">{
+        return baseEncoder{
+                timeFormat:    timeFormat,
+                timeKey:       TimestampFieldName,
+                levelKey:      LevelFieldName,
+                messageKey:    MessageFieldName,
+                blocksKey:     BlocksFieldName,
+                showTimestamp: true,
+                showLevel:     true,
+                sortFields:    true,
+        }
+}</span>
+
+// WithKeyNames overrides the names of the built-in keys.
+//
+// The main use is interoperability: log/slog expects "time", "level" and "msg",
+// and its conformance suite checks for exactly those.
+func WithKeyNames(timeKey, levelKey, messageKey string) EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov1" title="2">{
+                if timeKey != "" </span><span class="cov1" title="1">{
+                        b.timeKey = timeKey
+                }</span>
+
+                <span class="cov1" title="2">if levelKey != "" </span><span class="cov1" title="1">{
+                        b.levelKey = levelKey
+                }</span>
+
+                <span class="cov1" title="2">if messageKey != "" </span><span class="cov1" title="2">{
+                        b.messageKey = messageKey
+                }</span>
+        }
+}
+
+// appendTime renders the timestamp, honoring a custom hook.
+func (b *baseEncoder) appendTime(dst []byte, t time.Time) []byte <span class="cov8" title="4422">{
+        if b.FormatTime != nil </span><span class="cov1" title="1">{
+                return b.FormatTime(dst, t)
+        }</span>
+
+        <span class="cov8" title="4421">return t.AppendFormat(dst, b.timeFormat)</span>
+}
+
+// appendKey renders a field key, honoring a custom hook.
+func (b *baseEncoder) appendKey(dst []byte, key string) []byte <span class="cov9" title="22764">{
+        if b.FormatKey != nil </span><span class="cov1" title="2">{
+                return b.FormatKey(dst, key)
+        }</span>
+
+        <span class="cov9" title="22762">return append(dst, key...)</span>
+}
+
+// appendValue renders a field value, honoring a custom hook.
+func (b *baseEncoder) appendValue(dst []byte, v Value) []byte <span class="cov10" title="23700">{
+        if b.FormatValue != nil </span><span class="cov1" title="1">{
+                return b.FormatValue(dst, v)
+        }</span>
+
+        <span class="cov9" title="23699">return v.AppendTo(dst)</span>
+}
+
+// appendMessage renders the message, honoring a custom hook.
+func (b *baseEncoder) appendMessage(dst, msg []byte) []byte <span class="cov9" title="14249">{
+        if b.FormatMessage != nil </span><span class="cov1" title="2">{
+                return b.FormatMessage(dst, msg)
+        }</span>
+
+        <span class="cov9" title="14247">return append(dst, msg...)</span>
+}
+
+// appendCaller renders the call site, honoring a custom hook.
+//
+// Nothing is appended when no caller was captured, so an encoder needs no
+// special case for the default configuration.
+func (b *baseEncoder) appendCaller(dst []byte, d *EventData) []byte <span class="cov7" title="851">{
+        if b.FormatCaller == nil </span><span class="cov7" title="849">{
+                return appendCallerPosition(dst, d.pc)
+        }</span>
+
+        <span class="cov1" title="2">file, line, ok := resolvePC(d.pc)
+        if !ok </span><span class="cov0" title="0">{
+                return dst
+        }</span>
+
+        <span class="cov1" title="2">return b.FormatCaller(dst, file, line)</span>
+}
+
+// hasCaller reports whether the event carries a resolvable call site.
+func hasCaller(d *EventData) bool <span class="cov9" title="15596">{
+        _, _, ok := resolvePC(d.pc)
+
+        return ok
+}</span>
+
+// orderedFields returns the event fields in output order.
+//
+// Sorting happens in place on the event's own slice, which is pooled, so no
+// allocation is involved.
+func (b *baseEncoder) orderedFields(d *EventData) []Field <span class="cov9" title="15596">{
+        if b.sortFields </span><span class="cov9" title="15568">{
+                sortFields(d.fields)
+        }</span>
+
+        <span class="cov9" title="15596">return d.fields</span>
+}
+
+// EncoderOption configures a built-in encoder.
+type EncoderOption func(*baseEncoder)
+
+// WithTimeFormat sets the timestamp layout.
+func WithTimeFormat(layout string) EncoderOption <span class="cov2" title="8">{
+        return func(b *baseEncoder) </span><span class="cov2" title="8">{ b.timeFormat = layout }</span>
+}
+
+// WithoutTimestamp hides the timestamp.
+func WithoutTimestamp() EncoderOption <span class="cov5" title="144">{
+        return func(b *baseEncoder) </span><span class="cov5" title="143">{ b.showTimestamp = false }</span>
+}
+
+// WithoutLevel hides the level.
+func WithoutLevel() EncoderOption <span class="cov4" title="60">{
+        return func(b *baseEncoder) </span><span class="cov4" title="60">{ b.showLevel = false }</span>
+}
+
+// WithoutSort leaves fields in insertion order.
+//
+// Slightly faster, and useful when call-site order carries meaning; the trade
+// is that output is no longer stable across runs for map-derived data.
+func WithoutSort() EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov1" title="2">{ b.sortFields = false }</span>
+}
+
+// WithLevelFormatter overrides level rendering.
+func WithLevelFormatter(fn LevelFormatter) EncoderOption <span class="cov1" title="3">{
+        return func(b *baseEncoder) </span><span class="cov1" title="3">{ b.FormatLevel = fn }</span>
+}
+
+// WithTimeFormatter overrides timestamp rendering.
+func WithTimeFormatter(fn TimeFormatter) EncoderOption <span class="cov1" title="1">{
+        return func(b *baseEncoder) </span><span class="cov1" title="1">{ b.FormatTime = fn }</span>
+}
+
+// WithFieldFormatter overrides whole-field rendering.
+func WithFieldFormatter(fn FieldFormatter) EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov2" title="4">{ b.FormatField = fn }</span>
+}
+
+// WithKeyFormatter overrides field-key rendering.
+func WithKeyFormatter(fn KeyFormatter) EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov1" title="2">{ b.FormatKey = fn }</span>
+}
+
+// WithValueFormatter overrides field-value rendering.
+func WithValueFormatter(fn ValueFormatter) EncoderOption <span class="cov1" title="1">{
+        return func(b *baseEncoder) </span><span class="cov1" title="1">{ b.FormatValue = fn }</span>
+}
+
+// WithMessageFormatter overrides message rendering.
+func WithMessageFormatter(fn MessageFormatter) EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov1" title="2">{ b.FormatMessage = fn }</span>
+}
+
+// WithCallerFormatter overrides call-site rendering.
+func WithCallerFormatter(fn CallerFormatter) EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov1" title="2">{ b.FormatCaller = fn }</span>
+}
+
+// WithBlocksFormatter overrides blocks rendering.
+func WithBlocksFormatter(fn BlocksFormatter) EncoderOption <span class="cov1" title="1">{
+        return func(b *baseEncoder) </span><span class="cov1" title="1">{ b.FormatBlocks = fn }</span>
+}
+
+// WithBeforeEncode installs a callback invoked before encoding.
+func WithBeforeEncode(fn func(d *EventData)) EncoderOption <span class="cov3" title="10">{
+        return func(b *baseEncoder) </span><span class="cov3" title="10">{ b.BeforeEncode = fn }</span>
+}
+
+// WithAfterEncode installs a callback invoked after encoding.
+func WithAfterEncode(fn func(d *EventData)) EncoderOption <span class="cov1" title="2">{
+        return func(b *baseEncoder) </span><span class="cov1" title="2">{ b.AfterEncode = fn }</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package reggol
+
+import (
+        "io"
+        "os"
+)
+
+// ColorMode controls whether the console encoder emits ANSI sequences.
+type ColorMode uint8
+
+// Color modes.
+const (
+        // ColorAuto enables color only when the destination looks like a terminal.
+        ColorAuto ColorMode = iota
+        // ColorAlways always emits ANSI sequences.
+        ColorAlways
+        // ColorNever never emits ANSI sequences.
+        ColorNever
+)
+
+// ConsoleEncoder renders events for humans: short level labels, colors, blocks
+// ahead of the message.
+type ConsoleEncoder struct {
+        baseEncoder
+
+        color       bool
+        depth       ColorDepth
+        levelStyles [levelCount]style
+        timeStyle   style
+        errorStyle  style
+        keyStyle    style
+}
+
+// ConsoleOption configures a ConsoleEncoder.
+type ConsoleOption func(*ConsoleEncoder)
+
+// WithColorMode sets the color policy.
+//
+// This replaces v0's `NewConsoleTransformer(noColor bool, …)`, whose first
+// argument read as the opposite of its meaning.
+func WithColorMode(m ColorMode, out io.Writer) ConsoleOption <span class="cov5" title="56">{
+        return func(c *ConsoleEncoder) </span><span class="cov5" title="56">{ c.color = resolveColor(m, out) }</span>
+}
+
+// WithColorDepth sets how many colors the destination is assumed to support.
+//
+// Extended colors are reduced to fit: a 24-bit color becomes the nearest
+// palette entry on a 256-color terminal and the nearest basic color on a
+// 16-color one. DepthAuto, the default, reads COLORTERM and TERM.
+func WithColorDepth(d ColorDepth) ConsoleOption <span class="cov1" title="2">{
+        return func(c *ConsoleEncoder) </span><span class="cov1" title="2">{ c.depth = d }</span>
+}
+
+// WithConsoleOptions applies shared encoder options.
+func WithConsoleOptions(opts ...EncoderOption) ConsoleOption <span class="cov5" title="40">{
+        return func(c *ConsoleEncoder) </span><span class="cov5" title="40">{
+                for _, opt := range opts </span><span class="cov5" title="43">{
+                        opt(&amp;c.baseEncoder)
+                }</span>
+        }
+}
+
+// NewConsoleEncoder creates a console encoder.
+//
+// Color defaults to ColorAuto against os.Stdout; pass WithColorMode to decide
+// from the writer the logger actually uses.
+func NewConsoleEncoder(opts ...ConsoleOption) *ConsoleEncoder <span class="cov7" title="273">{
+        c := &amp;ConsoleEncoder{
+                baseEncoder: newBaseEncoder(DefaultConsoleTimeFormat),
+                color:       resolveColor(ColorAuto, os.Stdout),
+                depth:       DepthAuto,
+        }
+
+        for _, opt := range opts </span><span class="cov6" title="98">{
+                opt(c)
+        }</span>
+
+        <span class="cov7" title="273">c.buildStyles()
+
+        return c</span>
+}
+
+// defaultLevelColors maps a level to its style, indexed rather than hashed.
+//
+//nolint:gochecknoglobals // immutable lookup table
+var defaultLevelColors = [levelCount]TextStyle{
+        ColorFgBlue,               // trace
+        0,                         // debug
+        ColorFgGreen | ColorBold,  // info
+        ColorFgYellow | ColorBold, // warn
+        ColorFgRed | ColorBold,    // error
+        ColorFgRed | ColorBold,    // fatal
+        ColorFgRed | ColorBold,    // panic
+        0,                         // no level
+        0,                         // disabled
+}
+
+// buildStyles resolves every escape sequence once, so that a log line appends
+// precomputed strings instead of recomputing styles per event.
+func (c *ConsoleEncoder) buildStyles() <span class="cov7" title="273">{
+        if !c.color </span><span class="cov7" title="261">{
+                c.levelStyles = [levelCount]style{}
+                c.timeStyle = style{}
+                c.errorStyle = style{}
+                c.keyStyle = style{}
+
+                return
+        }</span>
+
+        <span class="cov3" title="12">c.depth = resolveDepth(c.depth)
+
+        for i := range defaultLevelColors </span><span class="cov6" title="108">{
+                c.levelStyles[i] = newStyle(defaultLevelColors[i])
+        }</span>
+
+        <span class="cov3" title="12">c.timeStyle = newStyle(ColorFgBlack | ColorFgBright)
+        c.errorStyle = newStyle(ColorFgRed)
+        c.keyStyle = newStyle(ColorFgBlack | ColorFgBright)</span>
+}
+
+// SetLevelColor overrides the style of a single level.
+func (c *ConsoleEncoder) SetLevelColor(l Level, s TextStyle) <span class="cov1" title="2">{
+        c.SetLevelStyle(l, StyleOf(s))
+}</span>
+
+// SetLevelStyle overrides the style of a single level, allowing 256-color and
+// 24-bit values that a TextStyle bitmask cannot express.
+//
+// The style is resolved to escape sequences here, once, so the color depth must
+// already be set: pass WithColorDepth to the constructor rather than after.
+func (c *ConsoleEncoder) SetLevelStyle(l Level, s Style) <span class="cov2" title="4">{
+        i, ok := levelIndex(l)
+        if !ok || !c.color </span><span class="cov1" title="1">{
+                return
+        }</span>
+
+        <span class="cov2" title="3">start, reset := s.ColorCodes(c.depth)
+        c.levelStyles[i] = style{start: start, reset: reset}</span>
+}
+
+// AppendEvent implements Encoder.
+func (c *ConsoleEncoder) AppendEvent(dst []byte, d *EventData) []byte <span class="cov8" title="738">{
+        if c.BeforeEncode != nil </span><span class="cov0" title="0">{
+                c.BeforeEncode(d)
+        }</span>
+
+        <span class="cov8" title="738">sep := false
+
+        if c.showTimestamp &amp;&amp; !d.ts.IsZero() </span><span class="cov8" title="701">{
+                start := len(dst)
+                dst = c.timeStyle.open(dst)
+                dst = c.appendTime(dst, d.ts)
+                dst = c.timeStyle.close(dst)
+
+                sep = len(dst) &gt; start
+        }</span>
+
+        <span class="cov8" title="738">if c.showLevel &amp;&amp; d.level != NoLevel </span><span class="cov8" title="733">{
+                dst = appendSpace(dst, &amp;sep)
+                dst = c.appendLevel(dst, d.level)
+        }</span>
+
+        <span class="cov8" title="738">if hasCaller(d) </span><span class="cov7" title="208">{
+                dst = appendSpace(dst, &amp;sep)
+                dst = c.keyStyle.open(dst)
+                dst = c.appendCaller(dst, d)
+                dst = c.keyStyle.close(dst)
+        }</span>
+
+        <span class="cov8" title="738">for i := range d.blocks </span><span class="cov4" title="20">{
+                dst = appendSpace(dst, &amp;sep)
+                dst = d.blocks[i].appendTo(dst)
+        }</span>
+
+        <span class="cov8" title="738">if len(d.message) &gt; 0 </span><span class="cov8" title="717">{
+                dst = appendSpace(dst, &amp;sep)
+                dst = c.appendMessage(dst, d.message)
+        }</span>
+
+        <span class="cov8" title="738">if len(d.prefix) &gt; 0 </span><span class="cov3" title="10">{
+                dst = appendSpace(dst, &amp;sep)
+                dst = append(dst, d.prefix...)
+        }</span>
+
+        <span class="cov8" title="738">for _, f := range c.orderedFields(d) </span><span class="cov8" title="921">{
+                dst = appendSpace(dst, &amp;sep)
+                dst = c.appendField(dst, f.Key, f.Val)
+        }</span>
+
+        <span class="cov8" title="738">if c.AfterEncode != nil </span><span class="cov0" title="0">{
+                c.AfterEncode(d)
+        }</span>
+
+        <span class="cov8" title="738">return append(dst, '\n')</span>
+}
+
+// AppendPrefix implements PrefixEncoder.
+func (c *ConsoleEncoder) AppendPrefix(dst []byte, fields []Field) []byte <span class="cov3" title="10">{
+        for i, f := range fields </span><span class="cov4" title="16">{
+                if i &gt; 0 </span><span class="cov3" title="6">{
+                        dst = append(dst, ' ')
+                }</span>
+
+                <span class="cov4" title="16">dst = c.appendField(dst, f.Key, f.Val)</span>
+        }
+
+        <span class="cov3" title="10">return dst</span>
+}
+
+func (c *ConsoleEncoder) appendLevel(dst []byte, l Level) []byte <span class="cov8" title="733">{
+        if c.FormatLevel != nil </span><span class="cov1" title="1">{
+                return c.FormatLevel(dst, l)
+        }</span>
+
+        <span class="cov8" title="732">i, ok := levelIndex(l)
+        if !ok </span><span class="cov0" title="0">{
+                return append(dst, l.Label()...)
+        }</span>
+
+        <span class="cov8" title="732">return c.levelStyles[i].appendTo(dst, l.Label())</span>
+}
+
+// appendField renders one pair. The conventional error key is rendered as bare
+// colored text, which is what makes an error read as an error in a terminal.
+func (c *ConsoleEncoder) appendField(dst []byte, key string, v Value) []byte <span class="cov8" title="937">{
+        if c.FormatField != nil </span><span class="cov1" title="1">{
+                return c.FormatField(dst, key, v)
+        }</span>
+
+        <span class="cov8" title="936">if key == ErrorFieldName &amp;&amp; v.Kind() == KindError </span><span class="cov3" title="6">{
+                start := len(dst)
+                dst = c.errorStyle.open(dst)
+                dst = c.appendValue(dst, v)
+
+                if len(dst) &gt; start </span><span class="cov3" title="6">{
+                        dst = c.errorStyle.close(dst)
+                }</span>
+
+                <span class="cov3" title="6">return dst</span>
+        }
+
+        <span class="cov8" title="930">dst = c.keyStyle.appendTo(dst, key)
+        dst = append(dst, '=')
+
+        return c.appendValue(dst, v)</span>
+}
+
+// appendSpace inserts a separator before every element but the first.
+func appendSpace(dst []byte, sep *bool) []byte <span class="cov10" title="2609">{
+        if *sep </span><span class="cov9" title="2572">{
+                return append(dst, ' ')
+        }</span>
+
+        <span class="cov5" title="37">*sep = true
+
+        return dst</span>
+}
+
+// resolveColor decides whether to emit ANSI sequences.
+//
+// Detection is done against the writer the encoder actually writes to, and
+// honors the NO_COLOR and FORCE_COLOR conventions. v0 had no detection at all,
+// so redirecting output to a file produced escape sequences in the file.
+func resolveColor(m ColorMode, out io.Writer) bool <span class="cov7" title="332">{
+        switch m </span>{
+        case ColorAlways:<span class="cov3" title="10">
+                return true</span>
+        case ColorNever:<span class="cov5" title="46">
+                return false</span>
+        case ColorAuto:<span class="cov7" title="276">
+                return autoColor(out)</span>
+        default:<span class="cov0" title="0">
+                return autoColor(out)</span>
+        }
+}
+
+func autoColor(out io.Writer) bool <span class="cov7" title="276">{
+        if _, ok := os.LookupEnv("FORCE_COLOR"); ok </span><span class="cov1" title="1">{
+                return true
+        }</span>
+
+        <span class="cov7" title="275">if _, ok := os.LookupEnv("NO_COLOR"); ok </span><span class="cov1" title="1">{
+                return false
+        }</span>
+
+        <span class="cov7" title="274">if os.Getenv("TERM") == "dumb" </span><span class="cov1" title="1">{
+                return false
+        }</span>
+
+        <span class="cov7" title="273">return isTerminal(out)</span>
+}
+
+// isTerminal reports whether out is a character device.
+//
+// os.File.Stat is enough for this and keeps the dependency list at one direct
+// entry, which is a stated property of the library.
+func isTerminal(out io.Writer) bool <span class="cov7" title="273">{
+        f, ok := out.(*os.File)
+        if !ok </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov7" title="273">info, err := f.Stat()
+        if err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov7" title="273">return info.Mode()&amp;os.ModeCharDevice != 0</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package reggol
+
+import (
+        "math"
+        "strconv"
+        "unicode/utf8"
+)
+
+// JSONEncoder renders events as one JSON object per line.
+//
+// Nothing from encoding/json is used on the hot path: values are appended
+// directly, which keeps the encoder allocation-free.
+type JSONEncoder struct {
+        baseEncoder
+}
+
+// NewJSONEncoder creates a JSON encoder.
+func NewJSONEncoder(opts ...EncoderOption) *JSONEncoder <span class="cov3" title="29">{
+        j := &amp;JSONEncoder{baseEncoder: newBaseEncoder(DefaultJSONTimeFormat)}
+
+        for _, opt := range opts </span><span class="cov3" title="18">{
+                opt(&amp;j.baseEncoder)
+        }</span>
+
+        <span class="cov3" title="29">return j</span>
+}
+
+// AppendEvent implements Encoder.
+func (j *JSONEncoder) AppendEvent(dst []byte, d *EventData) []byte <span class="cov6" title="870">{
+        if j.BeforeEncode != nil </span><span class="cov0" title="0">{
+                j.BeforeEncode(d)
+        }</span>
+
+        <span class="cov6" title="870">dst = append(dst, '{')
+        sep := false
+
+        if j.showTimestamp &amp;&amp; !d.ts.IsZero() </span><span class="cov6" title="855">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = appendJSONKey(dst, j.timeKey)
+                dst = append(dst, '"')
+                dst = j.appendTime(dst, d.ts)
+                dst = append(dst, '"')
+        }</span>
+
+        <span class="cov6" title="870">if j.showLevel &amp;&amp; d.level != NoLevel </span><span class="cov6" title="869">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = appendJSONKey(dst, j.levelKey)
+                dst = appendJSONString(dst, d.level.String())
+        }</span>
+
+        <span class="cov6" title="870">if hasCaller(d) </span><span class="cov5" title="204">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = appendJSONKey(dst, CallerFieldName)
+                dst = append(dst, '"')
+                dst = j.appendCaller(dst, d)
+                dst = append(dst, '"')
+        }</span>
+
+        <span class="cov6" title="870">if len(d.blocks) &gt; 0 </span><span class="cov1" title="3">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = appendJSONKey(dst, j.blocksKey)
+                dst = append(dst, '[')
+
+                for i := range d.blocks </span><span class="cov2" title="4">{
+                        if i &gt; 0 </span><span class="cov1" title="1">{
+                                dst = append(dst, ',')
+                        }</span>
+
+                        <span class="cov2" title="4">dst = appendJSONString(dst, d.blocks[i].Value())</span>
+                }
+
+                <span class="cov1" title="3">dst = append(dst, ']')</span>
+        }
+
+        <span class="cov6" title="870">if len(d.message) &gt; 0 </span><span class="cov6" title="860">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = appendJSONKey(dst, j.messageKey)
+                dst = appendJSONBytes(dst, d.message)
+        }</span>
+
+        <span class="cov6" title="870">if len(d.prefix) &gt; 0 </span><span class="cov1" title="2">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = append(dst, d.prefix...)
+        }</span>
+
+        <span class="cov6" title="870">for _, f := range j.orderedFields(d) </span><span class="cov6" title="891">{
+                dst = appendJSONSep(dst, &amp;sep)
+                dst = j.appendField(dst, f.Key, f.Val)
+        }</span>
+
+        <span class="cov6" title="870">dst = append(dst, '}')
+
+        if j.AfterEncode != nil </span><span class="cov0" title="0">{
+                j.AfterEncode(d)
+        }</span>
+
+        <span class="cov6" title="870">return append(dst, '\n')</span>
+}
+
+// AppendPrefix implements PrefixEncoder.
+func (j *JSONEncoder) AppendPrefix(dst []byte, fields []Field) []byte <span class="cov1" title="2">{
+        for i, f := range fields </span><span class="cov2" title="4">{
+                if i &gt; 0 </span><span class="cov1" title="2">{
+                        dst = append(dst, ',')
+                }</span>
+
+                <span class="cov2" title="4">dst = j.appendField(dst, f.Key, f.Val)</span>
+        }
+
+        <span class="cov1" title="2">return dst</span>
+}
+
+func (j *JSONEncoder) appendField(dst []byte, key string, v Value) []byte <span class="cov6" title="895">{
+        if j.FormatField != nil </span><span class="cov1" title="1">{
+                return j.FormatField(dst, key, v)
+        }</span>
+
+        <span class="cov6" title="894">dst = appendJSONKey(dst, key)
+
+        return appendJSONValue(dst, v)</span>
+}
+
+//nolint:exhaustive // KindAny and unknown kinds share the default branch
+func appendJSONValue(dst []byte, v Value) []byte <span class="cov6" title="898">{
+        switch v.Kind() </span>{
+        case KindString:<span class="cov6" title="659">
+                return appendJSONString(dst, v.String())</span>
+        case KindInt64:<span class="cov5" title="216">
+                return strconv.AppendInt(dst, v.Int64(), base10)</span>
+        case KindUint64:<span class="cov1" title="1">
+                return strconv.AppendUint(dst, v.Uint64(), base10)</span>
+        case KindFloat64:<span class="cov2" title="5">
+                return appendJSONFloat(dst, v.Float64())</span>
+        case KindBool:<span class="cov1" title="3">
+                return strconv.AppendBool(dst, v.Bool())</span>
+        case KindDuration:<span class="cov1" title="1">
+                return strconv.AppendInt(dst, int64(v.Duration()), base10)</span>
+        case KindTime:<span class="cov1" title="1">
+                dst = append(dst, '"')
+                dst = v.Time().AppendFormat(dst, DefaultJSONTimeFormat)
+
+                return append(dst, '"')</span>
+        case KindBytes:<span class="cov2" title="5">
+                return appendJSONString(dst, string(v.Bytes()))</span>
+        case KindError:<span class="cov2" title="5">
+                if err := v.Err(); err != nil </span><span class="cov1" title="3">{
+                        return appendJSONString(dst, err.Error())
+                }</span>
+
+                <span class="cov1" title="2">return append(dst, "null"...)</span>
+        case KindGroup:<span class="cov1" title="2">
+                dst = append(dst, '{')
+
+                for i, f := range v.Group() </span><span class="cov2" title="4">{
+                        if i &gt; 0 </span><span class="cov1" title="2">{
+                                dst = append(dst, ',')
+                        }</span>
+
+                        <span class="cov2" title="4">dst = appendJSONKey(dst, f.Key)
+                        dst = appendJSONValue(dst, f.Val)</span>
+                }
+
+                <span class="cov1" title="2">return append(dst, '}')</span>
+        default:<span class="cov0" title="0">
+                if v.Any() == nil </span><span class="cov0" title="0">{
+                        return append(dst, "null"...)
+                }</span>
+
+                <span class="cov0" title="0">return appendJSONString(dst, string(v.AppendTo(nil)))</span>
+        }
+}
+
+// appendJSONFloat renders a float, mapping the values JSON cannot express onto
+// null rather than emitting invalid documents.
+func appendJSONFloat(dst []byte, f float64) []byte <span class="cov2" title="5">{
+        if math.IsNaN(f) || math.IsInf(f, 0) </span><span class="cov1" title="3">{
+                return append(dst, "null"...)
+        }</span>
+
+        <span class="cov1" title="2">return strconv.AppendFloat(dst, f, floatFormat, floatPrecision, float64Bits)</span>
+}
+
+func appendJSONSep(dst []byte, sep *bool) []byte <span class="cov8" title="3684">{
+        if *sep </span><span class="cov7" title="2814">{
+                return append(dst, ',')
+        }</span>
+
+        <span class="cov6" title="870">*sep = true
+
+        return dst</span>
+}
+
+func appendJSONKey(dst []byte, key string) []byte <span class="cov8" title="3689">{
+        dst = appendJSONString(dst, key)
+
+        return append(dst, ':')
+}</span>
+
+const hexDigits = "0123456789abcdef"
+
+// appendJSONString appends s as a quoted JSON string.
+func appendJSONString(dst []byte, s string) []byte <span class="cov8" title="5229">{
+        return appendJSONText(dst, s, utf8.ValidString(s))
+}</span>
+
+// appendJSONBytes appends b as a quoted JSON string.
+//
+// The message travels as bytes so that Msgf can format into the event's pooled
+// buffer without allocating a string.
+func appendJSONBytes(dst, b []byte) []byte <span class="cov6" title="860">{
+        return appendJSONText(dst, b, utf8.Valid(b))
+}</span>
+
+// appendJSONText quotes and escapes text per RFC 8259.
+//
+// Validity is decided once for the whole input rather than rune by rune: when
+// the text is valid UTF-8 — which it is for essentially every log record —
+// multi-byte sequences need no inspection at all and are copied verbatim, so
+// the loop only looks for the ASCII bytes that require escaping.
+func appendJSONText[T ~string | ~[]byte](dst []byte, s T, valid bool) []byte <span class="cov8" title="6089">{
+        if !valid </span><span class="cov3" title="23">{
+                return appendJSONSanitized(dst, string(s))
+        }</span>
+
+        <span class="cov8" title="6066">dst = append(dst, '"')
+
+        start := 0
+
+        for i := range len(s) </span><span class="cov10" title="27525">{
+                b := s[i]
+                if b &gt;= utf8.RuneSelf || isSafeJSONByte(b) </span><span class="cov9" title="26480">{
+                        continue</span>
+                }
+
+                <span class="cov7" title="1045">dst = append(dst, s[start:i]...)
+                dst = appendJSONEscape(dst, b)
+                start = i + 1</span>
+        }
+
+        <span class="cov8" title="6066">dst = append(dst, s[start:]...)
+
+        return append(dst, '"')</span>
+}
+
+// appendJSONSanitized handles text that is not valid UTF-8, replacing the bad
+// bytes with U+FFFD so that the output is still a valid document.
+//
+// This path allocates, and deliberately so: invalid UTF-8 in a log record is
+// pathological, and keeping the common path free of rune decoding is worth more
+// than optimizing the broken one.
+func appendJSONSanitized(dst []byte, s string) []byte <span class="cov3" title="23">{
+        dst = append(dst, '"')
+
+        for i := 0; i &lt; len(s); </span><span class="cov4" title="68">{
+                if b := s[i]; b &lt; utf8.RuneSelf </span><span class="cov3" title="30">{
+                        if isSafeJSONByte(b) </span><span class="cov3" title="22">{
+                                dst = append(dst, b)
+                        }</span> else<span class="cov2" title="8"> {
+                                dst = appendJSONEscape(dst, b)
+                        }</span>
+
+                        <span class="cov3" title="30">i++
+
+                        continue</span>
+                }
+
+                <span class="cov4" title="38">r, size := utf8.DecodeRuneInString(s[i:])
+                if r == utf8.RuneError &amp;&amp; size == 1 </span><span class="cov4" title="34">{
+                        dst = append(dst, "\ufffd"...)
+                }</span> else<span class="cov2" title="4"> {
+                        dst = append(dst, s[i:i+size]...)
+                }</span>
+
+                <span class="cov4" title="38">i += size</span>
+        }
+
+        <span class="cov3" title="23">return append(dst, '"')</span>
+}
+
+func isSafeJSONByte(b byte) bool <span class="cov9" title="27499">{
+        return b &gt;= 0x20 &amp;&amp; b != '"' &amp;&amp; b != '\\'
+}</span>
+
+func appendJSONEscape(dst []byte, b byte) []byte <span class="cov7" title="1053">{
+        switch b </span>{
+        case '"':<span class="cov6" title="610">
+                return append(dst, '\\', '"')</span>
+        case '\\':<span class="cov2" title="6">
+                return append(dst, '\\', '\\')</span>
+        case '\n':<span class="cov5" title="208">
+                return append(dst, '\\', 'n')</span>
+        case '\r':<span class="cov2" title="4">
+                return append(dst, '\\', 'r')</span>
+        case '\t':<span class="cov5" title="208">
+                return append(dst, '\\', 't')</span>
+        case '\b':<span class="cov0" title="0">
+                return append(dst, '\\', 'b')</span>
+        case '\f':<span class="cov0" title="0">
+                return append(dst, '\\', 'f')</span>
+        default:<span class="cov3" title="17">
+                return append(dst, '\\', 'u', '0', '0', hexDigits[b&gt;&gt;4], hexDigits[b&amp;0xF])</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package reggol
+
+// TextEncoder renders events as a flat, greppable key=value line.
+type TextEncoder struct {
+        baseEncoder
+}
+
+// NewTextEncoder creates a text encoder.
+func NewTextEncoder(opts ...EncoderOption) *TextEncoder <span class="cov5" title="132">{
+        t := &amp;TextEncoder{baseEncoder: newBaseEncoder(DefaultTextTimeFormat)}
+
+        for _, opt := range opts </span><span class="cov5" title="182">{
+                opt(&amp;t.baseEncoder)
+        }</span>
+
+        <span class="cov5" title="132">return t</span>
+}
+
+// AppendEvent implements Encoder.
+func (t *TextEncoder) AppendEvent(dst []byte, d *EventData) []byte <span class="cov8" title="13988">{
+        if t.BeforeEncode != nil </span><span class="cov2" title="10">{
+                t.BeforeEncode(d)
+        }</span>
+
+        <span class="cov8" title="13988">sep := false
+
+        if t.showTimestamp &amp;&amp; !d.ts.IsZero() </span><span class="cov7" title="2866">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = append(dst, t.timeKey...)
+                dst = append(dst, '=')
+                dst = t.appendTime(dst, d.ts)
+        }</span>
+
+        <span class="cov8" title="13988">if t.showLevel &amp;&amp; d.level != NoLevel </span><span class="cov8" title="13697">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = append(dst, t.levelKey...)
+                dst = append(dst, '=')
+                dst = t.appendLevel(dst, d.level)
+        }</span>
+
+        <span class="cov8" title="13988">if hasCaller(d) </span><span class="cov6" title="439">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = append(dst, CallerFieldName...)
+                dst = append(dst, '=')
+                dst = t.appendCaller(dst, d)
+        }</span>
+
+        <span class="cov8" title="13988">if len(d.blocks) &gt; 0 </span><span class="cov5" title="210">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = t.appendBlocks(dst, d.blocks)
+        }</span>
+
+        <span class="cov8" title="13988">if len(d.message) &gt; 0 </span><span class="cov8" title="13532">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = append(dst, t.messageKey...)
+                dst = append(dst, '=')
+                dst = t.appendMessage(dst, d.message)
+        }</span>
+
+        <span class="cov8" title="13988">if len(d.prefix) &gt; 0 </span><span class="cov6" title="1223">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = append(dst, d.prefix...)
+        }</span>
+
+        <span class="cov8" title="13988">for _, f := range t.orderedFields(d) </span><span class="cov9" title="22716">{
+                dst = appendTextSep(dst, &amp;sep)
+                dst = t.appendField(dst, f.Key, f.Val)
+        }</span>
+
+        <span class="cov8" title="13988">if t.AfterEncode != nil </span><span class="cov1" title="2">{
+                t.AfterEncode(d)
+        }</span>
+
+        <span class="cov8" title="13988">return append(dst, '\n')</span>
+}
+
+// AppendPrefix implements PrefixEncoder.
+func (t *TextEncoder) AppendPrefix(dst []byte, fields []Field) []byte <span class="cov4" title="44">{
+        for i, f := range fields </span><span class="cov4" title="50">{
+                if i &gt; 0 </span><span class="cov2" title="6">{
+                        dst = append(dst, ", "...)
+                }</span>
+
+                <span class="cov4" title="50">dst = t.appendField(dst, f.Key, f.Val)</span>
+        }
+
+        <span class="cov4" title="44">return dst</span>
+}
+
+func (t *TextEncoder) appendLevel(dst []byte, l Level) []byte <span class="cov8" title="13697">{
+        if t.FormatLevel != nil </span><span class="cov1" title="2">{
+                return t.FormatLevel(dst, l)
+        }</span>
+
+        <span class="cov8" title="13695">return append(dst, l.String()...)</span>
+}
+
+func (t *TextEncoder) appendField(dst []byte, key string, v Value) []byte <span class="cov9" title="22766">{
+        if t.FormatField != nil </span><span class="cov1" title="2">{
+                return t.FormatField(dst, key, v)
+        }</span>
+
+        <span class="cov9" title="22764">dst = t.appendKey(dst, key)
+        dst = append(dst, '=')
+
+        return t.appendValue(dst, v)</span>
+}
+
+func (t *TextEncoder) appendBlocks(dst []byte, blocks Blocks) []byte <span class="cov5" title="210">{
+        if t.FormatBlocks != nil </span><span class="cov1" title="1">{
+                return t.FormatBlocks(dst, blocks)
+        }</span>
+
+        <span class="cov5" title="209">dst = append(dst, t.blocksKey...)
+        dst = append(dst, "=["...)
+
+        for i := range blocks </span><span class="cov5" title="413">{
+                if i &gt; 0 </span><span class="cov5" title="204">{
+                        dst = append(dst, ", "...)
+                }</span>
+
+                <span class="cov5" title="413">dst = blocks[i].appendTo(dst)</span>
+        }
+
+        <span class="cov5" title="209">return append(dst, ']')</span>
+}
+
+// appendTextSep inserts the field delimiter before every element but the first.
+func appendTextSep(dst []byte, sep *bool) []byte <span class="cov10" title="54683">{
+        if *sep </span><span class="cov9" title="40697">{
+                return append(dst, ", "...)
+        }</span>
+
+        <span class="cov8" title="13986">*sep = true
+
+        return dst</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package reggol
+
+import (
+        "context"
+        "fmt"
+        "net"
+        "os"
+        "sync"
+        "time"
+)
+
+// Pool ceilings. A single oversized event must not permanently inflate every
+// pooled buffer, which is what the long-standing TODO in v0 warned about and
+// never implemented.
+const (
+        maxPooledBuf    = 64 &lt;&lt; 10 // 64 KiB
+        maxPooledMsg    = 8 &lt;&lt; 10  // 8 KiB
+        maxPooledFields = 64
+        initialBufCap   = 256
+        initialMsgCap   = 64
+)
+
+//nolint:gochecknoglobals // sync.Pool is the canonical shape for this
+var eventPool = &amp;sync.Pool{
+        New: func() any <span class="cov4" title="34">{
+                return &amp;Event{
+                        buf:  make([]byte, 0, initialBufCap),
+                        data: EventData{message: make([]byte, 0, initialMsgCap)},
+                }
+        }</span>,
+}
+
+// EventData is the fully assembled state of one log event.
+//
+// Every accessor below is exported on purpose: in v0 the equivalent struct had
+// only unexported fields and no accessors, which made it impossible for anyone
+// outside the package to implement the encoder interface at all.
+type EventData struct {
+        ts      time.Time
+        goCtx   context.Context //nolint:containedctx // carried for context-aware encoders, never for cancellation
+        message []byte
+        fields  []Field
+        blocks  Blocks
+        prefix  []byte
+        pc      uintptr
+        level   Level
+}
+
+// Level returns the event level.
+func (d *EventData) Level() Level <span class="cov1" title="1">{ return d.level }</span>
+
+// Time returns the event timestamp.
+func (d *EventData) Time() time.Time <span class="cov1" title="1">{ return d.ts }</span>
+
+// Message returns the event message as a string.
+//
+// This allocates. Encoders and formatting hooks should use MessageBytes, which
+// is what keeps Msgf allocation-free.
+func (d *EventData) Message() string <span class="cov1" title="1">{ return string(d.message) }</span>
+
+// MessageBytes returns the event message without copying.
+//
+// The bytes belong to the pooled event and are only valid until the terminal
+// call returns; copy them if they must outlive it.
+func (d *EventData) MessageBytes() []byte <span class="cov0" title="0">{ return d.message }</span>
+
+// Fields returns the event fields in their current order.
+func (d *EventData) Fields() []Field <span class="cov1" title="2">{ return d.fields }</span>
+
+// Blocks returns the event blocks.
+func (d *EventData) Blocks() Blocks <span class="cov1" title="1">{ return d.blocks }</span>
+
+// Prefix returns the parent logger's pre-encoded fields.
+//
+// The bytes are already in the encoder's own syntax and are spliced in ahead of
+// the event fields; this is what makes a child logger cost a memmove rather
+// than a re-encode per line.
+func (d *EventData) Prefix() []byte <span class="cov1" title="1">{ return d.prefix }</span>
+
+// PC returns the program counter of the call site, or 0 when the caller was not
+// captured.
+//
+// Bridges to other logging systems want this rather than the resolved position:
+// log/slog carries a PC in its Record and resolves it in the handler.
+func (d *EventData) PC() uintptr <span class="cov3" title="22">{ return d.pc }</span>
+
+// Caller returns the source position of the call site.
+//
+// ok is false when the caller was not captured — the default — or when the
+// program counter cannot be resolved. The file is the full path; encoders
+// shorten it for display.
+func (d *EventData) Caller() (file string, line int, ok bool) <span class="cov1" title="1">{
+        return resolvePC(d.pc)
+}</span>
+
+// CallerFunction returns the fully qualified name of the function that started
+// the event, or an empty string.
+//
+// Built-in encoders do not render it — file and line already identify the site —
+// but it costs nothing to resolve, and a formatting hook may want it.
+func (d *EventData) CallerFunction() string <span class="cov1" title="1">{ return funcForPC(d.pc) }</span>
+
+// Context returns the context attached to the event, or context.Background.
+//
+// Encoders that forward events to a context-aware sink — a slog.Handler, a
+// tracing exporter — need it; the built-in encoders ignore it.
+func (d *EventData) Context() context.Context <span class="cov1" title="1">{
+        if d.goCtx == nil </span><span class="cov0" title="0">{
+                return context.Background()
+        }</span>
+
+        <span class="cov1" title="1">return d.goCtx</span>
+}
+
+// Event is a single log record under construction.
+//
+// An Event is pooled. Exactly one terminal call — Msg, Msgf or Send — must be
+// made on it, after which the value must not be touched again.
+type Event struct {
+        w      Writer
+        enc    Encoder
+        buf    []byte
+        data   EventData
+        doneFn func(msg string)
+}
+
+func newEvent(w Writer, enc Encoder, lvl Level) *Event <span class="cov9" title="15414">{
+        e, _ := eventPool.Get().(*Event)
+
+        e.w = w
+        e.enc = enc
+        e.doneFn = nil
+        e.buf = e.buf[:0]
+
+        e.data.level = lvl
+        e.data.ts = time.Now()
+        e.data.message = e.data.message[:0]
+        e.data.fields = e.data.fields[:0]
+        e.data.blocks = e.data.blocks[:0]
+        e.data.prefix = nil
+        e.data.goCtx = nil
+        e.data.pc = 0
+
+        return e
+}</span>
+
+func putEvent(e *Event) <span class="cov9" title="15414">{
+        if cap(e.buf) &gt; maxPooledBuf ||
+                cap(e.data.message) &gt; maxPooledMsg ||
+                cap(e.data.fields) &gt; maxPooledFields </span><span class="cov1" title="1">{
+                return
+        }</span>
+
+        <span class="cov9" title="15413">e.w = nil
+        e.enc = nil
+        e.doneFn = nil
+        e.data.goCtx = nil
+
+        eventPool.Put(e)</span>
+}
+
+// Enabled reports whether the event will be written.
+func (e *Event) Enabled() bool <span class="cov2" title="8">{
+        return e != nil &amp;&amp; e.data.level != Disabled
+}</span>
+
+// Discard drops the event without writing it and returns nil.
+//
+// The event goes back to the pool, unlike in v0 where discarding leaked it.
+func (e *Event) Discard() *Event <span class="cov1" title="1">{
+        if e == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov1" title="1">putEvent(e)
+
+        return nil</span>
+}
+
+// Ctx attaches a context to the event, for consumption by context extractors.
+func (e *Event) Ctx(ctx context.Context) *Event <span class="cov1" title="1">{
+        if e == nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+
+        <span class="cov1" title="1">e.data.goCtx = ctx
+
+        return e</span>
+}
+
+// GetCtx returns the context attached to the event, or context.Background.
+func (e *Event) GetCtx() context.Context <span class="cov1" title="2">{
+        if e == nil </span><span class="cov1" title="1">{
+                return context.Background()
+        }</span>
+
+        <span class="cov1" title="1">return e.data.Context()</span>
+}
+
+// Caller records this line as the call site.
+//
+// Use it for one-off events when the logger itself was built without
+// WithCaller; the position is taken from where Caller is called, so keep it on
+// the same line as the rest of the chain.
+func (e *Event) Caller() *Event <span class="cov1" title="3">{
+        if e == nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+
+        <span class="cov1" title="3">e.data.pc = capturePC(callerSkipDirect)
+
+        return e</span>
+}
+
+// CallerPC records an explicit program counter as the call site.
+//
+// This exists for bridges: log/slog captures its own PC, and a handler built on
+// reggol must use that one rather than a position inside the bridge. Passing 0
+// clears the caller.
+func (e *Event) CallerPC(pc uintptr) *Event <span class="cov0" title="0">{
+        if e == nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+
+        <span class="cov0" title="0">e.data.pc = pc
+
+        return e</span>
+}
+
+// Timestamp overrides the event's time.
+//
+// Setting the zero time suppresses the timestamp entirely, which is what an
+// slog.Record with no time requires.
+func (e *Event) Timestamp(t time.Time) *Event <span class="cov1" title="3">{
+        if e == nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+
+        <span class="cov1" title="3">e.data.ts = t
+
+        return e</span>
+}
+
+// Field appends a pre-built field.
+func (e *Event) Field(f Field) *Event <span class="cov10" title="24536">{
+        if e == nil </span><span class="cov5" title="204">{
+                return e
+        }</span>
+
+        <span class="cov9" title="24332">e.data.fields = append(e.data.fields, f)
+
+        return e</span>
+}
+
+// Fields appends several pre-built fields.
+func (e *Event) Fields(fields ...Field) *Event <span class="cov1" title="1">{
+        if e == nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+
+        <span class="cov1" title="1">e.data.fields = append(e.data.fields, fields...)
+
+        return e</span>
+}
+
+// Str adds a string field.
+func (e *Event) Str(key, val string) *Event <span class="cov8" title="2693">{ return e.Field(String(key, val)) }</span>
+
+// Int adds an int field.
+func (e *Event) Int(key string, val int) *Event <span class="cov9" title="20607">{ return e.Field(Int(key, val)) }</span>
+
+// Int64 adds an int64 field.
+func (e *Event) Int64(key string, val int64) *Event <span class="cov1" title="1">{ return e.Field(Int64(key, val)) }</span>
+
+// Uint64 adds a uint64 field.
+func (e *Event) Uint64(key string, val uint64) *Event <span class="cov1" title="1">{ return e.Field(Uint64(key, val)) }</span>
+
+// Float64 adds a float64 field.
+func (e *Event) Float64(key string, val float64) *Event <span class="cov5" title="205">{ return e.Field(Float64(key, val)) }</span>
+
+// Bool adds a bool field.
+func (e *Event) Bool(key string, val bool) *Event <span class="cov5" title="202">{ return e.Field(Bool(key, val)) }</span>
+
+// Dur adds a duration field.
+func (e *Event) Dur(key string, val time.Duration) *Event <span class="cov5" title="203">{ return e.Field(Dur(key, val)) }</span>
+
+// Time adds a time field.
+func (e *Event) Time(key string, val time.Time) *Event <span class="cov6" title="403">{ return e.Field(Time(key, val)) }</span>
+
+// Bytes adds a byte-slice field.
+func (e *Event) Bytes(key string, val []byte) *Event <span class="cov2" title="6">{ return e.Field(Bytes(key, val)) }</span>
+
+// Interface adds a field holding an arbitrary value.
+func (e *Event) Interface(key string, val any) *Event <span class="cov1" title="1">{ return e.Field(Any(key, val)) }</span>
+
+// Any adds a field holding an arbitrary value.
+func (e *Event) Any(key string, val any) *Event <span class="cov1" title="1">{ return e.Field(Any(key, val)) }</span>
+
+// IPAddr adds an IP address field.
+func (e *Event) IPAddr(key string, ip net.IP) *Event <span class="cov1" title="1">{ return e.Field(Stringer(key, ip)) }</span>
+
+// Err adds an error under the conventional error key.
+//
+// Unlike v0 this never displaces the message: an event may carry both, and both
+// are rendered.
+func (e *Event) Err(err error) *Event <span class="cov5" title="211">{
+        if e == nil || err == nil </span><span class="cov1" title="2">{
+                return e
+        }</span>
+
+        <span class="cov5" title="209">return e.Field(Err(err))</span>
+}
+
+// AnErr adds an error under an explicit key.
+//
+// The key is honored, which it was not in v0.
+func (e *Event) AnErr(key string, err error) *Event <span class="cov1" title="3">{
+        if e == nil || err == nil </span><span class="cov1" title="1">{
+                return e
+        }</span>
+
+        <span class="cov1" title="2">return e.Field(AnErr(key, err))</span>
+}
+
+// Block appends a block.
+func (e *Event) Block(block Block) *Event <span class="cov1" title="3">{
+        if e == nil </span><span class="cov0" title="0">{
+                return e
+        }</span>
+
+        <span class="cov1" title="3">e.data.blocks = append(e.data.blocks, block)
+
+        return e</span>
+}
+
+// BlockText appends a plain-text block.
+func (e *Event) BlockText(text string) *Event <span class="cov1" title="1">{ return e.Block(Block{Text: text}) }</span>
+
+// Blocks appends several plain-text blocks.
+func (e *Event) Blocks(texts ...string) *Event <span class="cov5" title="205">{
+        if e == nil </span><span class="cov1" title="1">{
+                return e
+        }</span>
+
+        <span class="cov5" title="204">for _, t := range texts </span><span class="cov6" title="408">{
+                e.data.blocks = append(e.data.blocks, Block{Text: t})
+        }</span>
+
+        <span class="cov5" title="204">return e</span>
+}
+
+// Msg writes the event with the given message.
+//
+// This is a terminal call: the event returns to the pool and must not be used
+// afterwards.
+func (e *Event) Msg(msg string) <span class="cov9" title="14961">{
+        if e == nil </span><span class="cov5" title="209">{
+                return
+        }</span>
+
+        <span class="cov9" title="14752">e.data.message = append(e.data.message[:0], msg...)
+
+        e.write(msg)</span>
+}
+
+// Msgf writes the event with a formatted message.
+//
+// The message is formatted straight into the event's pooled buffer, so unlike a
+// fmt.Sprintf-based implementation this costs no allocation.
+func (e *Event) Msgf(format string, v ...any) <span class="cov6" title="406">{
+        if e == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov6" title="406">e.data.message = fmt.Appendf(e.data.message[:0], format, v...)
+
+        e.write("")</span>
+}
+
+// Send writes the event with an empty message.
+func (e *Event) Send() <span class="cov5" title="255">{
+        if e == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov5" title="255">e.data.message = e.data.message[:0]
+
+        e.write("")</span>
+}
+
+// write encodes and emits the event. doneMsg is passed to the completion
+// callback used by Fatal and Panic; it is empty for the formatted path, where
+// the rendered message lives in the buffer instead.
+func (e *Event) write(doneMsg string) <span class="cov9" title="15413">{
+        if e.doneFn != nil </span><span class="cov2" title="5">{
+                defer e.doneFn(e.doneMessage(doneMsg))
+        }</span>
+
+        <span class="cov9" title="15413">if e.data.level == Disabled || e.w == nil || e.enc == nil </span><span class="cov0" title="0">{
+                putEvent(e)
+
+                return
+        }</span>
+
+        <span class="cov9" title="15413">e.buf = e.enc.AppendEvent(e.buf[:0], &amp;e.data)
+
+        if _, err := e.w.WriteLevel(e.data.level, e.buf); err != nil </span><span class="cov1" title="1">{
+                reportWriteError(err)
+        }</span>
+
+        <span class="cov9" title="15413">putEvent(e)</span>
+}
+
+// doneMessage returns the text handed to the completion callback. Panic needs
+// the rendered message, so the formatted path materializes it here — off the hot
+// path, and only when a callback is installed.
+func (e *Event) doneMessage(msg string) string <span class="cov2" title="5">{
+        if msg != "" || len(e.data.message) == 0 </span><span class="cov2" title="4">{
+                return msg
+        }</span>
+
+        <span class="cov1" title="1">return string(e.data.message)</span>
+}
+
+func reportWriteError(err error) <span class="cov1" title="1">{
+        if fn := errorHandler(); fn != nil </span><span class="cov1" title="1">{
+                fn(err)
+
+                return
+        }</span>
+
+        <span class="cov0" title="0">fmt.Fprintf(os.Stderr, "reggol: could not write event: %v\n", err)</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package reggol
+
+import (
+        "fmt"
+        "time"
+)
+
+// Field is a single key/value pair attached to a log event.
+//
+// Fields are stored in insertion order in a slice rather than a map: this
+// avoids hashing, avoids boxing values into an interface, and keeps sorting a
+// choice rather than a necessity. One consequence is user-visible — repeating a
+// key no longer replaces the earlier entry, both are emitted, as in slog.
+type Field struct {
+        Key string
+        Val Value
+}
+
+// String builds a string field.
+func String(key, val string) Field <span class="cov8" title="2821">{ return Field{Key: key, Val: StringValue(val)} }</span>
+
+// Int builds an int field.
+func Int(key string, val int) Field <span class="cov10" title="20718">{ return Field{Key: key, Val: IntValue(val)} }</span>
+
+// Int64 builds an int64 field.
+func Int64(key string, val int64) Field <span class="cov2" title="4">{ return Field{Key: key, Val: Int64Value(val)} }</span>
+
+// Uint64 builds a uint64 field.
+func Uint64(key string, val uint64) Field <span class="cov2" title="8">{ return Field{Key: key, Val: Uint64Value(val)} }</span>
+
+// Float64 builds a float64 field.
+func Float64(key string, val float64) Field <span class="cov5" title="213">{ return Field{Key: key, Val: Float64Value(val)} }</span>
+
+// Bool builds a bool field.
+func Bool(key string, val bool) Field <span class="cov5" title="217">{ return Field{Key: key, Val: BoolValue(val)} }</span>
+
+// Dur builds a time.Duration field.
+func Dur(key string, val time.Duration) Field <span class="cov5" title="210">{ return Field{Key: key, Val: DurationValue(val)} }</span>
+
+// Time builds a time.Time field.
+func Time(key string, val time.Time) Field <span class="cov6" title="410">{ return Field{Key: key, Val: TimeValue(val)} }</span>
+
+// Bytes builds a byte-slice field.
+func Bytes(key string, val []byte) Field <span class="cov2" title="7">{ return Field{Key: key, Val: BytesValue(val)} }</span>
+
+// Err builds an error field under the conventional error key.
+func Err(err error) Field <span class="cov5" title="218">{ return Field{Key: ErrorFieldName, Val: ErrValue(err)} }</span>
+
+// AnErr builds an error field under an explicit key.
+func AnErr(key string, err error) Field <span class="cov3" title="16">{ return Field{Key: key, Val: ErrValue(err)} }</span>
+
+// Stringer builds a field from a fmt.Stringer.
+func Stringer(key string, val fmt.Stringer) Field <span class="cov1" title="2">{ return Field{Key: key, Val: StringerValue(val)} }</span>
+
+// Group builds a field holding nested fields.
+func Group(key string, fields ...Field) Field <span class="cov2" title="7">{ return Field{Key: key, Val: GroupValue(fields...)} }</span>
+
+// Any builds a field from an arbitrary value, picking the most specific Kind.
+func Any(key string, val any) Field <span class="cov2" title="4">{ return Field{Key: key, Val: AnyValue(val)} }</span>
+
+// sortFields orders fields by key, preserving the relative order of equal keys.
+//
+// Insertion sort wins decisively for the field counts a log line actually
+// carries; the general sort is kept for the rare wide event.
+func sortFields(fields []Field) <span class="cov9" title="15622">{
+        if len(fields) &lt; minSortable </span><span class="cov8" title="4753">{
+                return
+        }</span>
+
+        <span class="cov9" title="10869">if len(fields) &gt; insertionSortThreshold </span><span class="cov1" title="1">{
+                sortFieldsLarge(fields)
+
+                return
+        }</span>
+
+        <span class="cov9" title="10868">for i := 1; i &lt; len(fields); i++ </span><span class="cov9" title="11106">{
+                f := fields[i]
+
+                j := i - 1
+                for j &gt;= 0 &amp;&amp; fields[j].Key &gt; f.Key </span><span class="cov7" title="1107">{
+                        fields[j+1] = fields[j]
+                        j--
+                }</span>
+
+                <span class="cov9" title="11106">fields[j+1] = f</span>
+        }
+}
+
+const (
+        // insertionSortThreshold is the field count above which the general sort wins.
+        insertionSortThreshold = 16
+        // minSortable is the shortest slice worth sorting at all.
+        minSortable = 2
+)
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package reggol
+
+import (
+        "slices"
+        "strings"
+)
+
+// sortFieldsLarge handles the rare event carrying many fields.
+func sortFieldsLarge(fields []Field) <span class="cov1" title="1">{
+        slices.SortStableFunc(fields, func(a, b Field) int </span><span class="cov10" title="211">{
+                return strings.Compare(a.Key, b.Key)
+        }</span>)
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package reggol
+
+import (
+        "sync/atomic"
+)
+
+// Package-level state, all accessed atomically so that changing it at runtime
+// is not a data race.
+//
+//nolint:gochecknoglobals // package configuration, guarded by atomics
+var (
+        // gLevel holds the global minimum log level.
+        gLevel atomic.Int32
+        // gExitCode holds the process exit code used by Fatal.
+        gExitCode atomic.Int32
+        // gErrorHandler holds the optional handler for write failures.
+        gErrorHandler atomic.Pointer[func(error)]
+)
+
+//nolint:gochecknoinits // atomic defaults cannot be expressed as initializers
+func init() <span class="cov2" title="3">{
+        gLevel.Store(int32(InfoLevel))
+        gExitCode.Store(1)
+}</span>
+
+// SetGlobalLevel sets the global override for the log level. Raising it raises
+// the effective minimum for every logger.
+//
+// Set it to Disabled to silence logging process-wide.
+func SetGlobalLevel(l Level) <span class="cov7" title="1031">{ gLevel.Store(int32(l)) }</span>
+
+// GlobalLevel returns the current global log level.
+//
+//nolint:gosec // the stored value only ever comes from SetGlobalLevel, so it fits
+func GlobalLevel() Level <span class="cov10" title="16432">{ return Level(gLevel.Load()) }</span>
+
+// SetExitCode sets the process exit code used by Logger.Fatal.
+//
+// Values outside the int32 range are truncated, which costs nothing: the
+// operating system takes only the low eight bits of an exit status anyway.
+//
+//nolint:gosec // see above
+func SetExitCode(code int) <span class="cov2" title="4">{ gExitCode.Store(int32(code)) }</span>
+
+// ExitCode returns the process exit code used by Logger.Fatal.
+func ExitCode() int <span class="cov2" title="4">{ return int(gExitCode.Load()) }</span>
+
+// SetErrorHandler installs a handler invoked when writing an event fails.
+//
+// Passing nil restores the default, which reports the failure on stderr.
+func SetErrorHandler(fn func(error)) <span class="cov2" title="3">{
+        if fn == nil </span><span class="cov1" title="2">{
+                gErrorHandler.Store(nil)
+
+                return
+        }</span>
+
+        <span class="cov1" title="1">gErrorHandler.Store(&amp;fn)</span>
+}
+
+// errorHandler returns the installed handler, or nil.
+func errorHandler() func(error) <span class="cov2" title="3">{
+        if fn := gErrorHandler.Load(); fn != nil </span><span class="cov1" title="1">{
+                return *fn
+        }</span>
+
+        <span class="cov1" title="2">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package reggol
+
+import (
+        "errors"
+        "fmt"
+        "math"
+        "strconv"
+        "strings"
+)
+
+// Level defines log levels.
+type Level int8
+
+// Log levels, ordered by severity. TraceLevel is the lowest; values below it
+// are treated as numbers.
+const (
+        // TraceLevel defines trace log level.
+        TraceLevel Level = iota - 1
+        // DebugLevel defines debug log level.
+        DebugLevel
+        // InfoLevel defines info log level.
+        InfoLevel
+        // WarnLevel defines warn log level.
+        WarnLevel
+        // ErrorLevel defines error log level.
+        ErrorLevel
+        // FatalLevel defines fatal log level.
+        FatalLevel
+        // PanicLevel defines panic log level.
+        PanicLevel
+        // NoLevel defines an absent log level.
+        NoLevel
+        // Disabled disables the logger.
+        Disabled
+)
+
+// Level field values used by the text and JSON encoders.
+const (
+        LevelTraceValue = "trace"
+        LevelDebugValue = "debug"
+        LevelInfoValue  = "info"
+        LevelWarnValue  = "warn"
+        LevelErrorValue = "error"
+        LevelFatalValue = "fatal"
+        LevelPanicValue = "panic"
+)
+
+// Errors returned by ParseLevel.
+var (
+        // ErrUnknownLevel reports a level string that matches no known level.
+        ErrUnknownLevel = errors.New("unknown level")
+        // ErrLevelOutOfRange reports a numeric level outside the int8 range.
+        ErrLevelOutOfRange = errors.New("level out of range")
+)
+
+// levelOffset maps a Level to a table index: TraceLevel (-1) becomes 0.
+const levelOffset = 1
+
+// levelCount is the number of addressable levels, TraceLevel..Disabled.
+const levelCount = 9
+
+// levelIndex reports whether lvl is a known level and its table index.
+func levelIndex(lvl Level) (int, bool) <span class="cov10" title="16414">{
+        i := int(lvl) + levelOffset
+
+        return i, i &gt;= 0 &amp;&amp; i &lt; levelCount
+}</span>
+
+// Indexed lookup tables replace maps: a log line pays an array index rather
+// than a hash, and the tables cannot be mutated from another goroutine.
+//
+//nolint:gochecknoglobals // immutable lookup tables
+var (
+        levelNames = [levelCount]string{
+                LevelTraceValue, LevelDebugValue, LevelInfoValue, LevelWarnValue,
+                LevelErrorValue, LevelFatalValue, LevelPanicValue, "", "disabled",
+        }
+
+        levelLabels = [levelCount]string{
+                "TRC", "DBG", "INF", "WRN", "ERR", "FTL", "PNC", "", "",
+        }
+)
+
+// String returns the lowercase name of the level.
+func (l Level) String() string <span class="cov9" title="14646">{
+        if i, ok := levelIndex(l); ok </span><span class="cov9" title="14643">{
+                return levelNames[i]
+        }</span>
+
+        <span class="cov2" title="3">return strconv.Itoa(int(l))</span>
+}
+
+// Label returns the short uppercase label used by the console encoder.
+func (l Level) Label() string <span class="cov7" title="743">{
+        if i, ok := levelIndex(l); ok &amp;&amp; levelLabels[i] != "" </span><span class="cov7" title="739">{
+                return levelLabels[i]
+        }</span>
+
+        <span class="cov2" title="4">return "???"</span>
+}
+
+// ParseLevel converts a level string into a Level value.
+//
+// Numeric strings are accepted so that levels below TraceLevel round-trip.
+// Errors wrap ErrUnknownLevel or ErrLevelOutOfRange.
+func ParseLevel(levelStr string) (Level, error) <span class="cov4" title="48">{
+        for lvl := TraceLevel; lvl &lt;= Disabled; lvl++ </span><span class="cov6" title="289">{
+                i, ok := levelIndex(lvl)
+                if !ok || levelNames[i] == "" </span><span class="cov3" title="23">{
+                        continue</span>
+                }
+
+                <span class="cov6" title="266">if strings.EqualFold(levelStr, levelNames[i]) </span><span class="cov4" title="29">{
+                        return lvl, nil
+                }</span>
+        }
+
+        <span class="cov3" title="19">if levelStr == "" </span><span class="cov2" title="3">{
+                return NoLevel, nil
+        }</span>
+
+        <span class="cov3" title="16">i, err := strconv.Atoi(levelStr)
+        if err != nil </span><span class="cov2" title="7">{
+                return NoLevel, fmt.Errorf("%w: %q", ErrUnknownLevel, levelStr)
+        }</span>
+
+        <span class="cov3" title="9">if i &gt; math.MaxInt8 || i &lt; math.MinInt8 </span><span class="cov2" title="4">{
+                return NoLevel, fmt.Errorf("%w: %d", ErrLevelOutOfRange, i)
+        }</span>
+
+        <span class="cov2" title="5">return Level(i), nil</span>
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler for toml/yaml/json.
+func (l *Level) UnmarshalText(text []byte) error <span class="cov3" title="10">{
+        if l == nil </span><span class="cov1" title="1">{
+                return errors.New("reggol: cannot unmarshal into a nil *Level")
+        }</span>
+
+        <span class="cov3" title="9">lvl, err := ParseLevel(string(text))
+        if err != nil </span><span class="cov1" title="1">{
+                return err
+        }</span>
+
+        <span class="cov2" title="8">*l = lvl
+
+        return nil</span>
+}
+
+// MarshalText implements encoding.TextMarshaler for toml/yaml/json.
+func (l Level) MarshalText() ([]byte, error) <span class="cov2" title="8">{
+        return []byte(l.String()), nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">// Package log provides a package-level logger, ready to use without setup.
+//
+// It writes human-readable output to stderr and is safe to use from several
+// goroutines: the default writer is wrapped in reggol.SyncWriter.
+package log
+
+import (
+        "context"
+        "os"
+        "sync/atomic"
+
+        "github.com/efureev/reggol"
+)
+
+// current holds the package logger.
+//
+// v0 exported this as a plain variable, so replacing it raced with every
+// goroutine reading it. Access now goes through an atomic pointer.
+//
+//nolint:gochecknoglobals // package-level logger, guarded by an atomic
+var current atomic.Pointer[reggol.Logger]
+
+//nolint:gochecknoinits // the default logger cannot be expressed as an initializer
+func init() <span class="cov1" title="1">{
+        out := reggol.SyncWriter(os.Stderr)
+        l := reggol.New(out, reggol.WithEncoder(
+                reggol.NewConsoleEncoder(reggol.WithColorMode(reggol.ColorAuto, os.Stderr)),
+        ))
+
+        current.Store(&amp;l)
+}</span>
+
+// L returns the package logger.
+func L() reggol.Logger <span class="cov10" title="1548">{ return *current.Load() }</span>
+
+// caller returns the package logger adjusted for the extra frame this facade
+// adds, so that WithCaller reports the code calling log.Info rather than the
+// wrapper itself. Only the event constructors below use it; the functions that
+// hand a Logger back to the caller must not.
+func caller() reggol.Logger <span class="cov9" title="1521">{ return L().AddCallerSkip(1) }</span>
+
+// SetLogger replaces the package logger.
+func SetLogger(l reggol.Logger) <span class="cov8" title="543">{ current.Store(&amp;l) }</span>
+
+// Level returns a child logger with the given minimum level.
+func Level(level reggol.Level) reggol.Logger <span class="cov1" title="1">{ return L().Level(level) }</span>
+
+// GetLevel returns the package logger's minimum level.
+func GetLevel() reggol.Level <span class="cov1" title="1">{ return L().GetLevel() }</span>
+
+// AddCallerSkip returns a child logger skipping n more frames when recording
+// the call site.
+//
+// Relative to the package logger as the caller sees it: the facade's own frame
+// is already accounted for by the event constructors.
+func AddCallerSkip(n int) reggol.Logger <span class="cov0" title="0">{ return L().AddCallerSkip(n) }</span>
+
+// Output returns a child logger writing to w.
+func Output(w interface{ Write([]byte) (int, error) }) reggol.Logger <span class="cov1" title="1">{ return L().Output(w) }</span>
+
+// With starts building a child logger with bound fields.
+func With() reggol.Context <span class="cov1" title="1">{ return L().With() }</span>
+
+// Trace starts a trace-level event.
+func Trace() *reggol.Event <span class="cov1" title="1">{ return caller().Trace() }</span>
+
+// Debug starts a debug-level event.
+func Debug() *reggol.Event <span class="cov1" title="1">{ return caller().Debug() }</span>
+
+// Info starts an info-level event.
+func Info() *reggol.Event <span class="cov9" title="1502">{ return caller().Info() }</span>
+
+// Warn starts a warn-level event.
+func Warn() *reggol.Event <span class="cov1" title="2">{ return caller().Warn() }</span>
+
+// Error starts an error-level event.
+func Error() *reggol.Event <span class="cov1" title="1">{ return caller().Error() }</span>
+
+// Err starts an error-level event carrying err, or an info-level event when err
+// is nil.
+func Err(err error) *reggol.Event <span class="cov2" title="3">{ return caller().Err(err) }</span>
+
+// Fatal starts a fatal-level event; writing it exits the process.
+func Fatal() *reggol.Event <span class="cov0" title="0">{ return caller().Fatal() }</span>
+
+// Panic starts a panic-level event; writing it panics.
+func Panic() *reggol.Event <span class="cov0" title="0">{ return caller().Panic() }</span>
+
+// Log starts an event with no level.
+func Log() *reggol.Event <span class="cov1" title="2">{ return caller().Log() }</span>
+
+// WithLevel starts an event at an arbitrary level.
+func WithLevel(level reggol.Level) *reggol.Event <span class="cov1" title="2">{ return caller().WithLevel(level) }</span>
+
+// Ctx starts an event at the given level with ctx attached.
+func Ctx(ctx context.Context, level reggol.Level) *reggol.Event <span class="cov1" title="2">{ return caller().Ctx(ctx, level) }</span>
+
+// WithContext returns a copy of ctx carrying the package logger.
+func WithContext(ctx context.Context) context.Context <span class="cov1" title="1">{ return L().WithContext(ctx) }</span>
+
+// Write implements io.Writer, logging p with no level.
+func Write(p []byte) (int, error) <span class="cov1" title="1">{ return caller().Write(p) }</span>
+
+// Print logs at debug level in the manner of fmt.Print.
+func Print(v ...any) <span class="cov1" title="2">{ caller().Print(v...) }</span>
+
+// Printf logs at debug level in the manner of fmt.Printf.
+func Printf(format string, v ...any) <span class="cov1" title="1">{ caller().Printf(format, v...) }</span>
+
+// Println logs at debug level in the manner of fmt.Println.
+func Println(v ...any) <span class="cov1" title="1">{ caller().Println(v...) }</span>
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package reggol
+
+import (
+        "context"
+        "fmt"
+        "io"
+        "os"
+)
+
+// Logger emits events through an encoder into a writer.
+//
+// Every method has a value receiver. That is not a style choice: in v0 the
+// level methods were declared on *Logger while New returned a value, so
+// `reggol.New(w).Info()` — the shape used in the README — did not compile,
+// because the result of a call is not addressable.
+//
+// A Logger is immutable; Level and With return copies.
+type Logger struct {
+        w          Writer
+        enc        Encoder
+        ctx        []byte
+        ctxFields  []Field
+        extractors []ContextExtractor
+        level      Level
+        caller     bool
+        callerSkip int
+}
+
+// ContextExtractor pulls fields out of a context.Context onto an event.
+type ContextExtractor func(ctx context.Context, e *Event)
+
+// Option configures a Logger at construction.
+type Option func(*Logger)
+
+// WithEncoder sets the encoder. The console encoder is used when unset.
+func WithEncoder(enc Encoder) Option <span class="cov5" title="213">{
+        return func(l *Logger) </span><span class="cov5" title="213">{
+                if enc != nil </span><span class="cov5" title="212">{
+                        l.enc = enc
+                }</span>
+        }
+}
+
+// WithLevel sets the logger's minimum level.
+func WithLevel(lvl Level) Option <span class="cov6" title="215">{
+        return func(l *Logger) </span><span class="cov6" title="215">{ l.level = lvl }</span>
+}
+
+// WithContextExtractor appends a context extractor.
+//
+// With no extractors installed the context path costs nothing.
+func WithContextExtractor(fn ContextExtractor) Option <span class="cov2" title="5">{
+        return func(l *Logger) </span><span class="cov2" title="5">{
+                if fn != nil </span><span class="cov2" title="4">{
+                        l.extractors = append(l.extractors, fn)
+                }</span>
+        }
+}
+
+// WithCaller records the call site on every event.
+//
+// Off by default, and deliberately so: capturing the program counter costs
+// about 56 ns, which roughly doubles the price of a record. Nothing is
+// allocated either way.
+func WithCaller() Option <span class="cov4" title="36">{
+        return func(l *Logger) </span><span class="cov4" title="36">{ l.caller = true }</span>
+}
+
+// WithCallerSkip sets how many extra frames to skip when recording the call
+// site.
+//
+// Needed only by code that wraps reggol behind its own helpers: without it the
+// reported position is the wrapper, not the code that called it.
+func WithCallerSkip(n int) Option <span class="cov1" title="1">{
+        return func(l *Logger) </span><span class="cov1" title="1">{ l.callerSkip = n }</span>
+}
+
+// New creates a Logger writing to w.
+//
+// Concurrency: the logger is as safe as w. Wrap w in SyncWriter when several
+// goroutines log into a writer that is not itself synchronized.
+func New(w io.Writer, opts ...Option) Logger <span class="cov6" title="217">{
+        l := Logger{
+                w:     toWriter(w),
+                enc:   NewConsoleEncoder(),
+                level: TraceLevel,
+        }
+
+        for _, opt := range opts </span><span class="cov6" title="470">{
+                opt(&amp;l)
+        }</span>
+
+        <span class="cov6" title="217">return l</span>
+}
+
+// Nop returns a logger that discards everything.
+func Nop() Logger <span class="cov2" title="4">{
+        return New(io.Discard, WithLevel(Disabled))
+}</span>
+
+// Level returns a copy of the logger with the given minimum level.
+func (l Logger) Level(lvl Level) Logger <span class="cov2" title="6">{
+        l.level = lvl
+
+        return l
+}</span>
+
+// GetLevel returns the logger's minimum level.
+func (l Logger) GetLevel() Level <span class="cov1" title="1">{ return l.level }</span>
+
+// AddCallerSkip returns a copy of the logger skipping n more frames when
+// recording the call site.
+//
+// This is what a wrapper adds for each layer it puts between its users and
+// reggol; the log/ facade uses it for exactly that reason.
+func (l Logger) AddCallerSkip(n int) Logger <span class="cov1" title="1">{
+        l.callerSkip += n
+
+        return l
+}</span>
+
+// Encoder returns the logger's encoder.
+func (l Logger) Encoder() Encoder <span class="cov1" title="2">{ return l.enc }</span>
+
+// Output returns a copy of the logger writing to w.
+func (l Logger) Output(w io.Writer) Logger <span class="cov1" title="1">{
+        l.w = toWriter(w)
+
+        return l
+}</span>
+
+// should reports whether an event at lvl passes both the logger's own minimum
+// and the global one.
+//
+// Kept small and branch-flat so that it inlines: the zero-cost disabled path
+// depends on it.
+func (l Logger) should(lvl Level) bool <span class="cov10" title="15625">{
+        if l.w == nil || lvl == Disabled </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov10" title="15625">return lvl &gt;= l.level &amp;&amp; lvl &gt;= GlobalLevel()</span>
+}
+
+// event is the single constructor every public entry point funnels through.
+//
+// Every one of them must call it **directly**, exactly one hop away: the caller
+// skip count is a constant, and routing one public method through another —
+// Err through Error, Ctx through WithLevel — would silently shift the reported
+// call site into reggol itself. TestCallerReportsCallSite guards this.
+func (l Logger) event(lvl Level, doneFn func(string)) *Event <span class="cov10" title="15625">{
+        if !l.should(lvl) </span><span class="cov5" title="211">{
+                if doneFn != nil </span><span class="cov1" title="1">{
+                        doneFn("")
+                }</span>
+
+                <span class="cov5" title="210">return nil</span>
+        }
+
+        <span class="cov9" title="15414">e := newEvent(l.w, l.enc, lvl)
+        e.doneFn = doneFn
+        e.data.prefix = l.ctx
+
+        if l.caller </span><span class="cov7" title="837">{
+                e.data.pc = capturePC(callerSkipEvent + l.callerSkip)
+        }</span>
+
+        <span class="cov9" title="15414">if len(l.ctxFields) &gt; 0 &amp;&amp; l.ctx == nil </span><span class="cov1" title="1">{
+                e.data.fields = append(e.data.fields, l.ctxFields...)
+        }</span>
+
+        <span class="cov9" title="15414">return e</span>
+}
+
+// exitFn returns the completion callback used by Fatal.
+func (l Logger) exitFn() func(string) <span class="cov1" title="2">{
+        return func(string) </span><span class="cov1" title="2">{
+                if c, ok := l.w.(io.Closer); ok </span><span class="cov1" title="2">{
+                        _ = c.Close()
+                }</span>
+
+                <span class="cov1" title="2">os.Exit(ExitCode())</span>
+        }
+}
+
+// panicFn is the completion callback used by Panic.
+func panicFn(msg string) <span class="cov2" title="4">{ panic(msg)</span> }
+
+// Trace starts a trace-level event.
+func (l Logger) Trace() *Event <span class="cov5" title="202">{ return l.event(TraceLevel, nil) }</span>
+
+// Debug starts a debug-level event.
+func (l Logger) Debug() *Event <span class="cov1" title="1">{ return l.event(DebugLevel, nil) }</span>
+
+// Info starts an info-level event.
+func (l Logger) Info() *Event <span class="cov9" title="14965">{ return l.event(InfoLevel, nil) }</span>
+
+// Warn starts a warn-level event.
+func (l Logger) Warn() *Event <span class="cov2" title="7">{ return l.event(WarnLevel, nil) }</span>
+
+// Error starts an error-level event.
+func (l Logger) Error() *Event <span class="cov5" title="213">{ return l.event(ErrorLevel, nil) }</span>
+
+// Log starts an event with no level.
+func (l Logger) Log() *Event <span class="cov5" title="202">{ return l.event(NoLevel, nil) }</span>
+
+// Err starts an error-level event carrying err, or an info-level event when err
+// is nil.
+func (l Logger) Err(err error) *Event <span class="cov2" title="5">{
+        if err != nil </span><span class="cov2" title="3">{
+                return l.event(ErrorLevel, nil).Err(err)
+        }</span>
+
+        <span class="cov1" title="2">return l.event(InfoLevel, nil)</span>
+}
+
+// Fatal starts a fatal-level event. Writing it flushes the writer and exits the
+// process with ExitCode.
+//
+// The process exits even when the level filters the event out. Suppressing the
+// record is a logging decision; suppressing the termination would let a raised
+// log level silently change control flow.
+func (l Logger) Fatal() *Event <span class="cov1" title="2">{
+        return l.event(FatalLevel, l.exitFn())
+}</span>
+
+// Panic starts a panic-level event. Writing it panics with the message.
+func (l Logger) Panic() *Event <span class="cov2" title="3">{
+        return l.event(PanicLevel, panicFn)
+}</span>
+
+// WithLevel starts an event at an arbitrary level.
+func (l Logger) WithLevel(lvl Level) *Event <span class="cov3" title="12">{
+        switch lvl </span>{
+        case FatalLevel:<span class="cov0" title="0">
+                return l.event(FatalLevel, l.exitFn())</span>
+        case PanicLevel:<span class="cov1" title="1">
+                return l.event(PanicLevel, panicFn)</span>
+        case Disabled:<span class="cov1" title="1">
+                return nil</span>
+        case TraceLevel, DebugLevel, InfoLevel, WarnLevel, ErrorLevel, NoLevel:<span class="cov3" title="9">
+                return l.event(lvl, nil)</span>
+        default:<span class="cov1" title="1">
+                return l.event(lvl, nil)</span>
+        }
+}
+
+// Ctx starts an event at lvl with ctx attached, running any context extractors.
+func (l Logger) Ctx(ctx context.Context, lvl Level) *Event <span class="cov2" title="5">{
+        var e *Event
+
+        switch lvl </span>{
+        case FatalLevel:<span class="cov0" title="0">
+                e = l.event(FatalLevel, l.exitFn())</span>
+        case PanicLevel:<span class="cov0" title="0">
+                e = l.event(PanicLevel, panicFn)</span>
+        case Disabled:<span class="cov0" title="0">
+                return nil</span>
+        case TraceLevel, DebugLevel, InfoLevel, WarnLevel, ErrorLevel, NoLevel:<span class="cov2" title="5">
+                e = l.event(lvl, nil)</span>
+        default:<span class="cov0" title="0">
+                e = l.event(lvl, nil)</span>
+        }
+
+        <span class="cov2" title="5">if e == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov2" title="5">e.data.goCtx = ctx
+
+        for _, fn := range l.extractors </span><span class="cov2" title="4">{
+                fn(ctx, e)
+        }</span>
+
+        <span class="cov2" title="5">return e</span>
+}
+
+// Write implements io.Writer, logging p as a message with no level.
+//
+// A trailing newline added by the standard library's log package is trimmed.
+func (l Logger) Write(p []byte) (int, error) <span class="cov1" title="2">{
+        n := len(p)
+
+        if n &gt; 0 &amp;&amp; p[n-1] == '\n' </span><span class="cov1" title="1">{
+                p = p[:n-1]
+        }</span>
+
+        <span class="cov1" title="2">l.event(NoLevel, nil).Msg(string(p))
+
+        return n, nil</span>
+}
+
+// Print logs at debug level in the manner of fmt.Print.
+func (l Logger) Print(v ...any) <span class="cov2" title="3">{
+        if e := l.event(DebugLevel, nil); e.Enabled() </span><span class="cov2" title="3">{
+                e.Msg(fmt.Sprint(v...))
+        }</span>
+}
+
+// Printf logs at debug level in the manner of fmt.Printf.
+func (l Logger) Printf(format string, v ...any) <span class="cov1" title="2">{
+        if e := l.event(DebugLevel, nil); e.Enabled() </span><span class="cov1" title="2">{
+                e.Msgf(format, v...)
+        }</span>
+}
+
+// Println logs at debug level in the manner of fmt.Println.
+func (l Logger) Println(v ...any) <span class="cov1" title="2">{
+        if e := l.event(DebugLevel, nil); e.Enabled() </span><span class="cov1" title="2">{
+                e.Msg(fmt.Sprintln(v...))
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package slogr
+
+import (
+        "io"
+        "log/slog"
+
+        "github.com/efureev/reggol"
+)
+
+// FromHandler returns a reggol.Logger that feeds an existing slog.Handler.
+//
+// This is the reverse of NewHandler: use it when the surrounding application
+// already owns a slog pipeline and you want reggol's chained API in front of
+// it. Records are handed over structurally — no text is produced on the way.
+//
+// Call sites reach the handler only when the logger captures them: pass
+// reggol.WithCaller() if the handler downstream uses AddSource, otherwise the
+// record carries a zero program counter and no source is reported.
+//
+// Two level thresholds apply, and a record has to clear both: reggol's own —
+// the returned logger accepts everything, but the process-wide
+// reggol.GlobalLevel still filters, and it defaults to InfoLevel — and then the
+// handler's. Debug records therefore stay invisible until
+// reggol.SetGlobalLevel(reggol.DebugLevel) is called, no matter how the handler
+// is configured.
+//
+// Allocations: unlike the rest of reggol this path is not free. slog.Record
+// copies attributes, and the message has to become a string, so expect a small
+// constant cost per record. That is inherent to slog.Handler's contract, not an
+// oversight.
+func FromHandler(h slog.Handler, opts ...reggol.Option) reggol.Logger <span class="cov10" title="14">{
+        if h == nil </span><span class="cov1" title="1">{
+                return reggol.Nop()
+        }</span>
+
+        <span class="cov9" title="13">opts = append([]reggol.Option{
+                reggol.WithEncoder(&amp;forwarder{h: h}),
+                reggol.WithLevel(reggol.TraceLevel),
+        }, opts...)
+
+        // The writer is never reached: the forwarder consumes the event and emits
+        // no bytes.
+        return reggol.New(io.Discard, opts...)</span>
+}
+
+// forwarder is an Encoder that hands events to a slog.Handler instead of
+// rendering them.
+//
+// The encoder is the only place with structured access to a finished event, so
+// it is the natural interception point. It deliberately does not implement
+// PrefixEncoder: without a pre-encoded prefix, reggol keeps a child logger's
+// bound fields in structural form, which is exactly what the handler needs.
+type forwarder struct {
+        h slog.Handler
+}
+
+// AppendEvent implements reggol.Encoder. It returns dst untouched — there is no
+// text to emit.
+func (f *forwarder) AppendEvent(dst []byte, d *reggol.EventData) []byte <span class="cov10" title="14">{
+        lvl := ToSlogLevel(d.Level())
+
+        ctx := d.Context()
+        if !f.h.Enabled(ctx, lvl) </span><span class="cov1" title="1">{
+                return dst
+        }</span>
+
+        <span class="cov9" title="13">rec := slog.NewRecord(d.Time(), lvl, string(d.MessageBytes()), d.PC())
+
+        if blocks := d.Blocks(); len(blocks) &gt; 0 </span><span class="cov1" title="1">{
+                texts := make([]string, len(blocks))
+                for i := range blocks </span><span class="cov3" title="2">{
+                        texts[i] = blocks[i].Value()
+                }</span>
+
+                <span class="cov1" title="1">rec.AddAttrs(slog.Any(reggol.BlocksFieldName, texts))</span>
+        }
+
+        <span class="cov9" title="13">for _, field := range d.Fields() </span><span class="cov9" title="12">{
+                rec.AddAttrs(slog.Attr{Key: field.Key, Value: toSlogValue(field.Val)})
+        }</span>
+
+        // The handler owns its errors; reggol has no channel to surface them from
+        // inside an encoder.
+        <span class="cov9" title="13">_ = f.h.Handle(ctx, rec)
+
+        return dst</span>
+}
+
+// toSlogValue maps a reggol.Value onto a slog.Value.
+//
+// The Kind sets mirror each other, so this is a copy rather than a round trip
+// through any.
+//
+//nolint:exhaustive // KindAny and unknown kinds share the default branch
+func toSlogValue(v reggol.Value) slog.Value <span class="cov10" title="14">{
+        switch v.Kind() </span>{
+        case reggol.KindString:<span class="cov6" title="5">
+                return slog.StringValue(v.String())</span>
+        case reggol.KindInt64:<span class="cov5" title="4">
+                return slog.Int64Value(v.Int64())</span>
+        case reggol.KindUint64:<span class="cov0" title="0">
+                return slog.Uint64Value(v.Uint64())</span>
+        case reggol.KindFloat64:<span class="cov1" title="1">
+                return slog.Float64Value(v.Float64())</span>
+        case reggol.KindBool:<span class="cov1" title="1">
+                return slog.BoolValue(v.Bool())</span>
+        case reggol.KindDuration:<span class="cov1" title="1">
+                return slog.DurationValue(v.Duration())</span>
+        case reggol.KindTime:<span class="cov0" title="0">
+                return slog.TimeValue(v.Time())</span>
+        case reggol.KindBytes:<span class="cov0" title="0">
+                return slog.StringValue(string(v.Bytes()))</span>
+        case reggol.KindError:<span class="cov1" title="1">
+                if err := v.Err(); err != nil </span><span class="cov1" title="1">{
+                        return slog.StringValue(err.Error())
+                }</span>
+
+                <span class="cov0" title="0">return slog.AnyValue(nil)</span>
+        case reggol.KindGroup:<span class="cov1" title="1">
+                members := v.Group()
+
+                attrs := make([]slog.Attr, 0, len(members))
+                for _, m := range members </span><span class="cov3" title="2">{
+                        attrs = append(attrs, slog.Attr{Key: m.Key, Value: toSlogValue(m.Val)})
+                }</span>
+
+                <span class="cov1" title="1">return slog.GroupValue(attrs...)</span>
+        default:<span class="cov0" title="0">
+                return slog.AnyValue(v.Any())</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">// Package slogr bridges reggol and log/slog.
+//
+// It lives in its own package on purpose: the root package stays free of a
+// log/slog import, and its public surface — every symbol of which is API under
+// SemVer — does not grow.
+package slogr
+
+import (
+        "context"
+        "log/slog"
+
+        "github.com/efureev/reggol"
+)
+
+// Handler adapts a reggol.Logger to slog.Handler.
+type Handler struct {
+        l      reggol.Logger
+        groups []string
+}
+
+// NewHandler returns a slog.Handler writing through l.
+func NewHandler(l reggol.Logger) *Handler <span class="cov5" title="7">{
+        return &amp;Handler{l: l}
+}</span>
+
+// New returns a *slog.Logger writing through l.
+func New(l reggol.Logger) *slog.Logger <span class="cov3" title="4">{
+        return slog.New(NewHandler(l))
+}</span>
+
+// Enabled implements slog.Handler.
+func (h *Handler) Enabled(_ context.Context, lvl slog.Level) bool <span class="cov7" title="23">{
+        return FromSlogLevel(lvl) &gt;= h.l.GetLevel() &amp;&amp; FromSlogLevel(lvl) &gt;= reggol.GlobalLevel()
+}</span>
+
+// Handle implements slog.Handler.
+func (h *Handler) Handle(ctx context.Context, r slog.Record) error <span class="cov7" title="22">{
+        // Ctx rather than WithLevel: it attaches the context and runs any context
+        // extractors the logger was built with.
+        e := h.l.Ctx(ctx, FromSlogLevel(r.Level))
+        if e == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        // A zero Record.Time must not be emitted; reggol suppresses the timestamp
+        // for the zero time, so this covers both cases in one assignment.
+        // slog captured the call site already; capturing our own here would point
+        // at this bridge. A zero PC clears whatever the logger may have recorded,
+        // so no bogus position is printed.
+        <span class="cov7" title="22">e.Timestamp(r.Time).CallerPC(r.PC)
+
+        r.Attrs(func(a slog.Attr) bool </span><span class="cov7" title="21">{
+                for _, f := range appendAttr(nil, h.groups, a) </span><span class="cov7" title="21">{
+                        e.Field(f)
+                }</span>
+
+                <span class="cov7" title="21">return true</span>
+        })
+
+        <span class="cov7" title="22">e.Msg(r.Message)
+
+        return nil</span>
+}
+
+// WithAttrs implements slog.Handler.
+//
+// Bound attributes go through reggol's own child-logger machinery, so they are
+// pre-encoded once rather than re-rendered per record.
+func (h *Handler) WithAttrs(attrs []slog.Attr) slog.Handler <span class="cov6" title="13">{
+        if len(attrs) == 0 </span><span class="cov1" title="1">{
+                return h
+        }</span>
+
+        <span class="cov6" title="12">var fields []reggol.Field
+        for _, a := range attrs </span><span class="cov6" title="12">{
+                fields = appendAttr(fields, h.groups, a)
+        }</span>
+
+        <span class="cov6" title="12">if len(fields) == 0 </span><span class="cov1" title="1">{
+                return h
+        }</span>
+
+        <span class="cov5" title="11">return &amp;Handler{l: h.l.With().Fields(fields...).Logger(), groups: h.groups}</span>
+}
+
+// WithGroup implements slog.Handler.
+func (h *Handler) WithGroup(name string) slog.Handler <span class="cov5" title="10">{
+        if name == "" </span><span class="cov1" title="1">{
+                return h
+        }</span>
+
+        <span class="cov5" title="9">groups := make([]string, len(h.groups), len(h.groups)+1)
+        copy(groups, h.groups)
+        groups = append(groups, name)
+
+        return &amp;Handler{l: h.l, groups: groups}</span>
+}
+
+// appendAttr flattens a slog.Attr into dst as one or more reggol fields.
+//
+// Groups are flattened into dotted keys rather than nested. That keeps the
+// bridge honest for every encoder — nesting means nothing in a key=value console
+// line — and it sidesteps the merge problem a nesting handler hits when
+// WithAttrs and record attributes land in the same open group.
+//
+// The three rules slog requires are implemented here: an empty Attr is dropped,
+// a group with an empty key is inlined into its parent, and a group that ends up
+// with no members disappears entirely.
+func appendAttr(dst []reggol.Field, groups []string, a slog.Attr) []reggol.Field <span class="cov9" title="49">{
+        if a.Equal(slog.Attr{}) </span><span class="cov3" title="3">{
+                return dst
+        }</span>
+
+        <span class="cov8" title="46">a.Value = a.Value.Resolve()
+
+        if a.Value.Kind() != slog.KindGroup </span><span class="cov8" title="39">{
+                return append(dst, reggol.Field{
+                        Key: qualify(groups, a.Key),
+                        Val: convertValue(a.Value),
+                })
+        }</span>
+
+        <span class="cov5" title="7">members := a.Value.Group()
+        if len(members) == 0 </span><span class="cov1" title="1">{
+                return dst
+        }</span>
+
+        <span class="cov4" title="6">inner := groups
+        if a.Key != "" </span><span class="cov3" title="4">{
+                inner = append(append(make([]string, 0, len(groups)+1), groups...), a.Key)
+        }</span>
+
+        <span class="cov4" title="6">for _, m := range members </span><span class="cov5" title="9">{
+                dst = appendAttr(dst, inner, m)
+        }</span>
+
+        <span class="cov4" title="6">return dst</span>
+}
+
+// groupValue turns nested slog attributes into a reggol group value.
+func groupValue(attrs []slog.Attr) reggol.Value <span class="cov2" title="2">{
+        fields := make([]reggol.Field, 0, len(attrs))
+
+        for _, a := range attrs </span><span class="cov3" title="3">{
+                fields = appendAttr(fields, nil, a)
+        }</span>
+
+        <span class="cov2" title="2">return reggol.GroupValue(fields...)</span>
+}
+
+// qualify prefixes a key with the open group names.
+func qualify(groups []string, key string) string <span class="cov8" title="43">{
+        if len(groups) == 0 </span><span class="cov7" title="26">{
+                return key
+        }</span>
+
+        <span class="cov6" title="17">n := len(key)
+        for _, g := range groups </span><span class="cov7" title="21">{
+                n += len(g) + 1
+        }</span>
+
+        <span class="cov6" title="17">b := make([]byte, 0, n)
+        for _, g := range groups </span><span class="cov7" title="21">{
+                b = append(b, g...)
+                b = append(b, '.')
+        }</span>
+
+        <span class="cov6" title="17">return string(append(b, key...))</span>
+}
+
+// convertValue maps a slog.Value onto a reggol.Value.
+//
+// The Kind sets are deliberate mirrors of each other, so this is a copy rather
+// than a round trip through any.
+func convertValue(v slog.Value) reggol.Value <span class="cov9" title="50">{
+        switch v.Kind() </span>{
+        case slog.KindString:<span class="cov8" title="36">
+                return reggol.StringValue(v.String())</span>
+        case slog.KindInt64:<span class="cov4" title="5">
+                return reggol.Int64Value(v.Int64())</span>
+        case slog.KindUint64:<span class="cov1" title="1">
+                return reggol.Uint64Value(v.Uint64())</span>
+        case slog.KindFloat64:<span class="cov1" title="1">
+                return reggol.Float64Value(v.Float64())</span>
+        case slog.KindBool:<span class="cov1" title="1">
+                return reggol.BoolValue(v.Bool())</span>
+        case slog.KindDuration:<span class="cov1" title="1">
+                return reggol.DurationValue(v.Duration())</span>
+        case slog.KindTime:<span class="cov1" title="1">
+                return reggol.TimeValue(v.Time())</span>
+        case slog.KindGroup:<span class="cov2" title="2">
+                // appendAttr flattens groups before they reach here; this covers a
+                // group value arriving on its own, e.g. nested inside an Any.
+                return groupValue(v.Group())</span>
+        case slog.KindLogValuer:<span class="cov1" title="1">
+                return convertValue(v.Resolve())</span>
+        case slog.KindAny:<span class="cov1" title="1">
+                return reggol.AnyValue(v.Any())</span>
+        default:<span class="cov0" title="0">
+                return reggol.AnyValue(v.Any())</span>
+        }
+}
+
+// slog level constants that reggol extends beyond.
+const (
+        // LevelTrace is the slog level corresponding to reggol.TraceLevel.
+        LevelTrace = slog.LevelDebug - 4
+        // LevelFatal is the slog level corresponding to reggol.FatalLevel.
+        LevelFatal = slog.LevelError + 4
+        // LevelPanic is the slog level corresponding to reggol.PanicLevel.
+        LevelPanic = slog.LevelError + 8
+)
+
+// FromSlogLevel maps a slog.Level onto a reggol.Level.
+func FromSlogLevel(l slog.Level) reggol.Level <span class="cov10" title="79">{
+        switch </span>{
+        case l &lt;= LevelTrace:<span class="cov2" title="2">
+                return reggol.TraceLevel</span>
+        case l &lt;= slog.LevelDebug:<span class="cov2" title="2">
+                return reggol.DebugLevel</span>
+        case l &lt;= slog.LevelInfo:<span class="cov9" title="66">
+                return reggol.InfoLevel</span>
+        case l &lt;= slog.LevelWarn:<span class="cov4" title="5">
+                return reggol.WarnLevel</span>
+        case l &lt;= slog.LevelError:<span class="cov2" title="2">
+                return reggol.ErrorLevel</span>
+        case l &lt;= LevelFatal:<span class="cov1" title="1">
+                return reggol.FatalLevel</span>
+        default:<span class="cov1" title="1">
+                return reggol.PanicLevel</span>
+        }
+}
+
+// ToSlogLevel maps a reggol.Level onto a slog.Level.
+func ToSlogLevel(l reggol.Level) slog.Level <span class="cov7" title="29">{
+        switch l </span>{
+        case reggol.TraceLevel:<span class="cov2" title="2">
+                return LevelTrace</span>
+        case reggol.DebugLevel:<span class="cov3" title="3">
+                return slog.LevelDebug</span>
+        case reggol.InfoLevel, reggol.NoLevel:<span class="cov5" title="11">
+                return slog.LevelInfo</span>
+        case reggol.WarnLevel:<span class="cov3" title="4">
+                return slog.LevelWarn</span>
+        case reggol.ErrorLevel:<span class="cov4" title="5">
+                return slog.LevelError</span>
+        case reggol.FatalLevel:<span class="cov1" title="1">
+                return LevelFatal</span>
+        case reggol.PanicLevel:<span class="cov1" title="1">
+                return LevelPanic</span>
+        case reggol.Disabled:<span class="cov1" title="1">
+                return LevelPanic + 1</span>
+        default:<span class="cov1" title="1">
+                return slog.LevelInfo</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package reggol
+
+import (
+        "fmt"
+        "math"
+        "strconv"
+        "time"
+)
+
+// Formatting parameters for strconv.
+const (
+        // base10 is the radix used for every integer rendering.
+        base10 = 10
+        // float64Bits is the bit size passed to strconv.AppendFloat.
+        float64Bits = 64
+        // floatFormat renders the shortest representation that round-trips.
+        floatFormat = 'g'
+        // floatPrecision asks for the shortest round-tripping precision.
+        floatPrecision = -1
+)
+
+// Kind describes the type of data held by a Value.
+//
+// The set mirrors slog.Kind so that bridging to and from log/slog is a copy
+// rather than a conversion through any.
+type Kind uint8
+
+// Kinds of values a field can hold.
+const (
+        KindAny Kind = iota
+        KindString
+        KindInt64
+        KindUint64
+        KindFloat64
+        KindBool
+        KindDuration
+        KindTime
+        KindBytes
+        KindError
+        KindStringer
+        KindGroup
+)
+
+// String implements fmt.Stringer for diagnostics.
+func (k Kind) String() string <span class="cov0" title="0">{
+        if int(k) &lt; len(kindNames) </span><span class="cov0" title="0">{
+                return kindNames[k]
+        }</span>
+
+        <span class="cov0" title="0">return "Kind(" + strconv.Itoa(int(k)) + ")"</span>
+}
+
+//nolint:gochecknoglobals // immutable lookup table
+var kindNames = [...]string{
+        "Any", "String", "Int64", "Uint64", "Float64", "Bool",
+        "Duration", "Time", "Bytes", "Error", "Stringer", "Group",
+}
+
+// Value holds a log field value without boxing scalars into an interface.
+//
+// Scalars live in num (and aux, for the nanosecond part of a timestamp),
+// strings live in str, and only genuinely dynamic values touch any. Storing an
+// int, bool, duration or time therefore costs no allocation.
+type Value struct {
+        num  uint64
+        aux  uint64
+        str  string
+        any  any
+        kind Kind
+}
+
+// StringValue returns a Value for a string.
+func StringValue(s string) Value <span class="cov8" title="2832">{
+        return Value{kind: KindString, str: s}
+}</span>
+
+// IntValue returns a Value for an int.
+func IntValue(i int) Value <span class="cov9" title="20719">{
+        return Int64Value(int64(i))
+}</span>
+
+// Int64Value returns a Value for an int64.
+func Int64Value(i int64) Value <span class="cov9" title="20732">{
+        return Value{kind: KindInt64, num: uint64(i)}
+}</span>
+
+// Uint64Value returns a Value for a uint64.
+func Uint64Value(u uint64) Value <span class="cov3" title="13">{
+        return Value{kind: KindUint64, num: u}
+}</span>
+
+// Float64Value returns a Value for a float64.
+func Float64Value(f float64) Value <span class="cov5" title="218">{
+        return Value{kind: KindFloat64, num: math.Float64bits(f)}
+}</span>
+
+// BoolValue returns a Value for a bool.
+func BoolValue(b bool) Value <span class="cov5" title="223">{
+        var n uint64
+        if b </span><span class="cov5" title="220">{
+                n = 1
+        }</span>
+
+        <span class="cov5" title="223">return Value{kind: KindBool, num: n}</span>
+}
+
+// DurationValue returns a Value for a time.Duration.
+func DurationValue(d time.Duration) Value <span class="cov5" title="214">{
+        return Value{kind: KindDuration, num: uint64(d)}
+}</span>
+
+// TimeValue returns a Value for a time.Time.
+//
+// The instant is decomposed into seconds, nanoseconds and *time.Location, all of
+// which are stored without allocating: the monotonic reading is dropped, which
+// is irrelevant for logging. Unlike a UnixNano-based encoding this is lossless
+// across the whole representable range, including the zero time.
+func TimeValue(t time.Time) Value <span class="cov6" title="421">{
+        return Value{
+                kind: KindTime,
+                num:  uint64(t.Unix()),
+                aux:  uint64(t.Nanosecond()),
+                any:  t.Location(),
+        }
+}</span>
+
+// BytesValue returns a Value for a byte slice.
+func BytesValue(b []byte) Value <span class="cov3" title="11">{
+        return Value{kind: KindBytes, any: b}
+}</span>
+
+// ErrValue returns a Value for an error.
+func ErrValue(err error) Value <span class="cov5" title="237">{
+        return Value{kind: KindError, any: err}
+}</span>
+
+// StringerValue returns a Value for a fmt.Stringer.
+func StringerValue(s fmt.Stringer) Value <span class="cov1" title="3">{
+        return Value{kind: KindStringer, any: s}
+}</span>
+
+// GroupValue returns a Value holding a group of fields.
+func GroupValue(fields ...Field) Value <span class="cov3" title="10">{
+        return Value{kind: KindGroup, any: fields}
+}</span>
+
+// AnyValue returns a Value for an arbitrary value, choosing the most specific
+// Kind available so that common types avoid the interface path entirely.
+//
+//nolint:cyclop // a flat type switch is the point
+func AnyValue(v any) Value <span class="cov3" title="25">{
+        switch x := v.(type) </span>{
+        case Value:<span class="cov1" title="1">
+                return x</span>
+        case string:<span class="cov2" title="6">
+                return StringValue(x)</span>
+        case int:<span class="cov2" title="4">
+                return Int64Value(int64(x))</span>
+        case int8:<span class="cov1" title="1">
+                return Int64Value(int64(x))</span>
+        case int16:<span class="cov0" title="0">
+                return Int64Value(int64(x))</span>
+        case int32:<span class="cov0" title="0">
+                return Int64Value(int64(x))</span>
+        case int64:<span class="cov1" title="1">
+                return Int64Value(x)</span>
+        case uint:<span class="cov1" title="1">
+                return Uint64Value(uint64(x))</span>
+        case uint8:<span class="cov0" title="0">
+                return Uint64Value(uint64(x))</span>
+        case uint16:<span class="cov0" title="0">
+                return Uint64Value(uint64(x))</span>
+        case uint32:<span class="cov0" title="0">
+                return Uint64Value(uint64(x))</span>
+        case uint64:<span class="cov1" title="1">
+                return Uint64Value(x)</span>
+        case float32:<span class="cov1" title="1">
+                return Float64Value(float64(x))</span>
+        case float64:<span class="cov1" title="1">
+                return Float64Value(x)</span>
+        case bool:<span class="cov1" title="2">
+                return BoolValue(x)</span>
+        case time.Duration:<span class="cov1" title="1">
+                return DurationValue(x)</span>
+        case time.Time:<span class="cov1" title="1">
+                return TimeValue(x)</span>
+        case []byte:<span class="cov1" title="1">
+                return BytesValue(x)</span>
+        case error:<span class="cov1" title="1">
+                return ErrValue(x)</span>
+        case nil:<span class="cov1" title="1">
+                return Value{kind: KindAny}</span>
+        default:<span class="cov1" title="1">
+                return Value{kind: KindAny, any: v}</span>
+        }
+}
+
+// Kind reports the type of data held by v.
+func (v Value) Kind() Kind <span class="cov7" title="935">{ return v.kind }</span>
+
+// Int64 returns the value as an int64. Valid for KindInt64.
+func (v Value) Int64() int64 <span class="cov5" title="217">{ return int64(v.num) }</span>
+
+// Uint64 returns the value as a uint64. Valid for KindUint64.
+func (v Value) Uint64() uint64 <span class="cov1" title="1">{ return v.num }</span>
+
+// Float64 returns the value as a float64. Valid for KindFloat64.
+func (v Value) Float64() float64 <span class="cov5" title="219">{ return math.Float64frombits(v.num) }</span>
+
+// Bool returns the value as a bool. Valid for KindBool.
+func (v Value) Bool() bool <span class="cov2" title="4">{ return v.num != 0 }</span>
+
+// Duration returns the value as a time.Duration. Valid for KindDuration.
+func (v Value) Duration() time.Duration <span class="cov5" title="216">{ return time.Duration(v.num) }</span>
+
+// Time returns the value as a time.Time. Valid for KindTime.
+func (v Value) Time() time.Time <span class="cov6" title="421">{
+        loc, _ := v.any.(*time.Location)
+        if loc == nil </span><span class="cov0" title="0">{
+                loc = time.UTC
+        }</span>
+
+        <span class="cov6" title="421">return time.Unix(int64(v.num), int64(v.aux)).In(loc)</span>
+}
+
+// Bytes returns the value as a byte slice. Valid for KindBytes.
+func (v Value) Bytes() []byte <span class="cov3" title="13">{
+        b, _ := v.any.([]byte)
+
+        return b
+}</span>
+
+// Err returns the value as an error. Valid for KindError.
+func (v Value) Err() error <span class="cov5" title="238">{
+        err, _ := v.any.(error)
+
+        return err
+}</span>
+
+// Group returns the fields of a group value. Valid for KindGroup.
+func (v Value) Group() []Field <span class="cov3" title="13">{
+        f, _ := v.any.([]Field)
+
+        return f
+}</span>
+
+// Any returns the value as an interface, boxing scalars on demand.
+//
+//nolint:exhaustive // KindAny and unknown kinds share the default branch
+func (v Value) Any() any <span class="cov1" title="3">{
+        switch v.kind </span>{
+        case KindString:<span class="cov1" title="1">
+                return v.str</span>
+        case KindInt64:<span class="cov1" title="1">
+                return v.Int64()</span>
+        case KindUint64:<span class="cov0" title="0">
+                return v.num</span>
+        case KindFloat64:<span class="cov0" title="0">
+                return v.Float64()</span>
+        case KindBool:<span class="cov1" title="1">
+                return v.Bool()</span>
+        case KindDuration:<span class="cov0" title="0">
+                return v.Duration()</span>
+        case KindTime:<span class="cov0" title="0">
+                return v.Time()</span>
+        case KindGroup:<span class="cov0" title="0">
+                return v.Group()</span>
+        default:<span class="cov0" title="0">
+                return v.any</span>
+        }
+}
+
+// String renders the value as text.
+//
+// It allocates; encoders use AppendTo instead.
+func (v Value) String() string <span class="cov6" title="698">{
+        if v.kind == KindString </span><span class="cov6" title="672">{
+                return v.str
+        }</span>
+
+        <span class="cov3" title="26">return string(v.AppendTo(nil))</span>
+}
+
+// AppendTo appends the text representation of v to dst and returns the extended
+// buffer. This is the allocation-free path used by every built-in encoder.
+//
+//nolint:exhaustive // KindAny and unknown kinds share the default branch
+func (v Value) AppendTo(dst []byte) []byte <span class="cov10" title="23780">{
+        switch v.kind </span>{
+        case KindString:<span class="cov7" title="1964">
+                return append(dst, v.str...)</span>
+        case KindInt64:<span class="cov9" title="20486">
+                return strconv.AppendInt(dst, int64(v.num), base10)</span>
+        case KindUint64:<span class="cov3" title="13">
+                return strconv.AppendUint(dst, v.num, base10)</span>
+        case KindFloat64:<span class="cov5" title="214">
+                return strconv.AppendFloat(dst, v.Float64(), floatFormat, floatPrecision, float64Bits)</span>
+        case KindBool:<span class="cov5" title="222">
+                return strconv.AppendBool(dst, v.num != 0)</span>
+        case KindDuration:<span class="cov5" title="215">
+                return append(dst, v.Duration().String()...)</span>
+        case KindTime:<span class="cov6" title="411">
+                return v.Time().AppendFormat(dst, TimeFieldFormat)</span>
+        case KindBytes:<span class="cov2" title="8">
+                return append(dst, v.Bytes()...)</span>
+        case KindError:<span class="cov5" title="233">
+                if err := v.Err(); err != nil </span><span class="cov5" title="226">{
+                        return append(dst, err.Error()...)
+                }</span>
+
+                <span class="cov2" title="7">return append(dst, "&lt;nil&gt;"...)</span>
+        case KindStringer:<span class="cov2" title="4">
+                if s, ok := v.any.(fmt.Stringer); ok &amp;&amp; s != nil </span><span class="cov2" title="4">{
+                        return append(dst, s.String()...)
+                }</span>
+
+                <span class="cov0" title="0">return append(dst, "&lt;nil&gt;"...)</span>
+        case KindGroup:<span class="cov3" title="10">
+                return appendGroup(dst, v.Group())</span>
+        default:<span class="cov0" title="0">
+                if v.any == nil </span><span class="cov0" title="0">{
+                        return append(dst, "&lt;nil&gt;"...)
+                }</span>
+
+                <span class="cov0" title="0">return fmt.Append(dst, v.any)</span>
+        }
+}
+
+func appendGroup(dst []byte, fields []Field) []byte <span class="cov3" title="10">{
+        dst = append(dst, '[')
+
+        for i := range fields </span><span class="cov3" title="20">{
+                if i &gt; 0 </span><span class="cov3" title="10">{
+                        dst = append(dst, ' ')
+                }</span>
+
+                <span class="cov3" title="20">dst = append(dst, fields[i].Key...)
+                dst = append(dst, '=')
+                dst = fields[i].Val.AppendTo(dst)</span>
+        }
+
+        <span class="cov3" title="10">return append(dst, ']')</span>
+}
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package reggol
+
+import (
+        "io"
+        "sync"
+)
+
+// Writer accepts fully encoded events.
+//
+// The level is passed alongside the bytes so that a writer can route records by
+// severity without decoding them.
+type Writer interface {
+        WriteLevel(l Level, p []byte) (n int, err error)
+}
+
+// LevelWriter is an alias for Writer, kept so that a signature can say which of
+// the two roles it means.
+//
+// Nothing in reggol uses it; it is retained only because removing an exported
+// name needs a major version.
+type LevelWriter = Writer
+
+// writerAdapter turns a plain io.Writer into a Writer.
+type writerAdapter struct {
+        w io.Writer
+}
+
+func (a writerAdapter) WriteLevel(_ Level, p []byte) (int, error) <span class="cov9" title="4414">{
+        return a.w.Write(p)
+}</span>
+
+func (a writerAdapter) Close() error <span class="cov1" title="2">{
+        if c, ok := a.w.(io.Closer); ok </span><span class="cov0" title="0">{
+                return c.Close()
+        }</span>
+
+        <span class="cov1" title="2">return nil</span>
+}
+
+// toWriter adapts w to the Writer interface.
+func toWriter(w io.Writer) Writer <span class="cov6" title="220">{
+        if w == nil </span><span class="cov2" title="4">{
+                return writerAdapter{w: io.Discard}
+        }</span>
+
+        <span class="cov6" title="216">if lw, ok := w.(Writer); ok </span><span class="cov2" title="3">{
+                return lw
+        }</span>
+
+        <span class="cov6" title="213">return writerAdapter{w: w}</span>
+}
+
+// syncWriter serializes concurrent writes to an underlying writer.
+type syncWriter struct {
+        mu sync.Mutex
+        w  io.Writer
+}
+
+// SyncWriter wraps w so that concurrent writes are serialized.
+//
+// Without it, a logger is exactly as concurrency-safe as the writer underneath
+// it — and most writers, including bytes.Buffer and any wrapper around one, are
+// not safe at all. In v0 there was no way to make logging from several
+// goroutines correct; this is that way.
+func SyncWriter(w io.Writer) io.Writer <span class="cov2" title="5">{
+        if w == nil </span><span class="cov1" title="1">{
+                return io.Discard
+        }</span>
+
+        <span class="cov2" title="4">return &amp;syncWriter{w: w}</span>
+}
+
+func (s *syncWriter) Write(p []byte) (int, error) <span class="cov0" title="0">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+
+        return s.w.Write(p)
+}</span>
+
+// WriteLevel forwards to the underlying writer under the same lock, so that a
+// level-aware writer stays serialized too.
+func (s *syncWriter) WriteLevel(l Level, p []byte) (int, error) <span class="cov10" title="11001">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+
+        if lw, ok := s.w.(Writer); ok </span><span class="cov0" title="0">{
+                return lw.WriteLevel(l, p)
+        }</span>
+
+        <span class="cov10" title="11001">return s.w.Write(p)</span>
+}
+
+// Close closes the underlying writer if it is an io.Closer.
+func (s *syncWriter) Close() error <span class="cov1" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+
+        if c, ok := s.w.(io.Closer); ok </span><span class="cov1" title="1">{
+                return c.Close()
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+// MultiWriter fans an event out to several writers.
+//
+// The first error is reported; every writer is still attempted.
+func MultiWriter(writers ...io.Writer) Writer <span class="cov1" title="1">{
+        ws := make([]Writer, 0, len(writers))
+        for _, w := range writers </span><span class="cov1" title="2">{
+                ws = append(ws, toWriter(w))
+        }</span>
+
+        <span class="cov1" title="1">return multiWriter(ws)</span>
+}
+
+type multiWriter []Writer
+
+func (m multiWriter) WriteLevel(l Level, p []byte) (int, error) <span class="cov1" title="1">{
+        var (
+                n        int
+                firstErr error
+        )
+
+        for _, w := range m </span><span class="cov1" title="2">{
+                written, err := w.WriteLevel(l, p)
+                if err != nil &amp;&amp; firstErr == nil </span><span class="cov0" title="0">{
+                        firstErr = err
+                }</span>
+
+                <span class="cov1" title="2">n = written</span>
+        }
+
+        <span class="cov1" title="1">return n, firstErr</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
